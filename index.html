@@ -3,344 +3,228 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Ø¨Ø§Ø²ÛŒ Ù…Ø§Ø´ÛŒÙ†â€ŒØ³ÙˆØ§Ø±ÛŒ Ú©ÙˆÙ‡Ø³ØªØ§Ù†ÛŒ</title>
+<title>Ø¨Ø§Ø²ÛŒ Ø±Ø§Ù†Ù†Ø¯Ú¯ÛŒ</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
-  html, body { width:100%; height:100%; overflow:hidden; background:#0b1220; font-family:Tahoma, "Iran Sans", sans-serif; }
-  #game { position:fixed; inset:0; }
-  #loading { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#0b1220; color:#fff; z-index:100; font-size:20px; gap:12px; }
-  #loading .bar { width:60%; height:8px; background:#223; border-radius:4px; overflow:hidden; }
-  #loading .fill { height:100%; width:0%; background:#4caf50; transition:width .2s; }
-  #hud { position:fixed; top:10px; left:10px; color:#fff; font-size:18px; z-index:50; text-shadow:0 1px 3px #000; direction:rtl; }
-  #rotate { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:#000c; color:#fff; z-index:200; font-size:22px; text-align:center; padding:20px; }
-  .btn { position:fixed; bottom:20px; width:74px; height:74px; border-radius:50%; background:rgba(255,255,255,0.18); border:2px solid rgba(255,255,255,0.4); color:#fff; font-size:26px; display:flex; align-items:center; justify-content:center; z-index:60; touch-action:none; }
-  .btn:active { background:rgba(255,255,255,0.4); }
-  #gas { right:20px; bottom:20px; }
-  #brake { right:100px; bottom:20px; }
-  #left { left:20px; bottom:20px; }
-  #right { left:100px; bottom:20px; }
-  #nitro { right:20px; bottom:110px; background:rgba(255,120,0,0.35); }
-  #start { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(0,0,0,0.7); color:#fff; z-index:150; gap:16px; }
-  #start h1 { font-size:28px; }
-  #start button { padding:14px 40px; font-size:20px; border:none; border-radius:10px; background:#4caf50; color:#fff; cursor:pointer; }
-  @media (orientation:portrait) { #rotate { display:flex; } }
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a2a3a;font-family:Tahoma,Arial,sans-serif}
+#canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;top:10px;right:10px;color:#fff;font-size:18px;text-shadow:0 1px 3px #000;z-index:10;direction:rtl}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.75);color:#fff;z-index:20;gap:12px}
+#start h1{font-size:28px}
+#start p{font-size:14px;opacity:.8;max-width:80%;text-align:center}
+#start button{padding:12px 32px;font-size:18px;border:none;border-radius:8px;background:#2e7d32;color:#fff;cursor:pointer}
+#rotate{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000;color:#fff;font-size:20px;z-index:30;text-align:center;padding:20px}
+.controls{position:fixed;bottom:10px;left:0;right:0;display:flex;justify-content:space-between;padding:0 10px;z-index:15;pointer-events:none}
+.controls .col{display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.btn{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.5);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.btn:active{background:rgba(255,255,255,.5)}
+.btn.nitro{background:rgba(255,193,7,.35)}
 </style>
 </head>
 <body>
-<div id="game"></div>
-<div id="loading"><div>Ø¯Ø± Ø­Ø§Ù„ Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ...</div><div class="bar"><div class="fill" id="fill"></div></div></div>
-<div id="hud">Ø³Ø±Ø¹Øª: <span id="speed">0</span> km/h</div>
-<div class="btn" id="gas">Ú¯Ø§Ø²</div>
-<div class="btn" id="brake">ØªØ±Ù…Ø²</div>
-<div class="btn" id="left">â—€</div>
-<div class="btn" id="right">â–¶</div>
-<div class="btn" id="nitro">Ù†ÛŒØªØ±Ùˆ</div>
-<div id="rotate">Ú¯ÙˆØ´ÛŒ Ø±Ø§ Ø¨Ù‡ Ø­Ø§Ù„Øª Ø§ÙÙ‚ÛŒ Ø¨Ú†Ø±Ø®Ø§Ù†ÛŒØ¯</div>
-<div id="start"><h1>Ø¨Ø§Ø²ÛŒ Ù…Ø§Ø´ÛŒÙ†â€ŒØ³ÙˆØ§Ø±ÛŒ Ú©ÙˆÙ‡Ø³ØªØ§Ù†ÛŒ</h1><p>Ú©Ù†ØªØ±Ù„: Ú¯Ø§Ø²ØŒ ØªØ±Ù…Ø²ØŒ ÙØ±Ù…Ø§Ù†ØŒ Ù†ÛŒØªØ±Ùˆ</p><button id="startBtn">Ø´Ø±ÙˆØ¹</button></div>
-
+<canvas id="canvas"></canvas>
+<div id="hud">Ø³Ø±Ø¹Øª: <span id="spd">0</span> Ú©ÛŒÙ„ÙˆÙ…ØªØ±/Ø³Ø§Ø¹Øª</div>
+<div id="start">
+  <h1>Ø¨Ø§Ø²ÛŒ Ø±Ø§Ù†Ù†Ø¯Ú¯ÛŒ</h1>
+  <p>Ú¯ÙˆØ´ÛŒ Ø±Ø§ Ø§ÙÙ‚ÛŒ Ú©Ù†ÛŒØ¯. Ø¯Ú©Ù…Ù‡â€ŒÙ‡Ø§: Ú¯Ø§Ø²ØŒ ØªØ±Ù…Ø²ØŒ ÙØ±Ù…Ø§Ù†ØŒ Ù†ÛŒØªØ±Ùˆ.</p>
+  <button id="go">Ø´Ø±ÙˆØ¹</button>
+</div>
+<div id="rotate">Ù„Ø·ÙØ§Ù‹ Ú¯ÙˆØ´ÛŒ Ø±Ø§ Ø¨Ù‡ Ø­Ø§Ù„Øª Ø§ÙÙ‚ÛŒ Ø¨Ú†Ø±Ø®Ø§Ù†ÛŒØ¯.</div>
+<div class="controls" id="ctrls" style="display:none">
+  <div class="col">
+    <div class="btn" id="left">â—€</div>
+    <div class="btn" id="right">â–¶</div>
+  </div>
+  <div class="col" style="justify-content:flex-end">
+    <div class="btn nitro" id="nitro">N</div>
+  </div>
+  <div class="col">
+    <div class="btn" id="gas">â–²</div>
+    <div class="btn" id="brake">â–¼</div>
+  </div>
+</div>
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
-  }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"}}
 </script>
 <script type="module">
-
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const $ = id => document.getElementById(id);
-const fill = $('fill');
-let progress = 0;
-function setProgress(p){ progress = Math.max(progress,p); fill.style.width = progress+'%'; }
-
-const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const canvas = document.getElementById('canvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-$('game').appendChild(renderer.domElement);
-
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 2000);
+scene.fog = new THREE.Fog(0x8aa8c8, 40, 220);
+const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 500);
 
-const sun = new THREE.DirectionalLight(0xfff1d6, 1.4);
-sun.position.set(50, 80, 30);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.near = 1; sun.shadow.camera.far = 300;
-sun.shadow.camera.left = -120; sun.shadow.camera.right = 120;
-sun.shadow.camera.top = 120; sun.shadow.camera.bottom = -120;
-scene.add(sun);
-const amb = new THREE.AmbientLight(0x8899bb, 0.5);
-scene.add(amb);
-const hemi = new THREE.HemisphereLight(0x9ecbff, 0x3a3a2a, 0.4);
+// sky gradient via background color + hemisphere
+scene.background = new THREE.Color(0x7fb3e0);
+const hemi = new THREE.HemisphereLight(0x87ceeb, 0x3a5f3a, 0.9);
 scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1.1);
+sun.position.set(50,80,30);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024,1024);
+scene.add(sun);
 
-const skyTex = new THREE.TextureLoader().load('assets/sky.jpg', (tex) => {
-  tex.mapping = THREE.EquirectangularReflectionMapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  scene.background = tex;
-  scene.environment = tex;
-  setProgress(30);
-}, undefined, (e)=>{ console.warn('sky err', e); });
-
-const groundMat = new THREE.MeshStandardMaterial({ color:0x4a5a3a, roughness:0.9 });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000,2000), groundMat);
+// ground
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400,400), new THREE.MeshStandardMaterial({color:0x3f6b3a}));
 ground.rotation.x = -Math.PI/2;
-ground.position.y = -8;
+ground.position.y = -6;
 ground.receiveShadow = true;
 scene.add(ground);
 
-function makeMountain(x,z,scale,h){
-  const g = new THREE.ConeGeometry(scale, h, 12);
-  const m = new THREE.MeshStandardMaterial({ color:0x5a5a6a, roughness:0.85 });
-  const mesh = new THREE.Mesh(g, m);
-  mesh.position.set(x, h/2 - 8, z);
-  mesh.castShadow = true; mesh.receiveShadow = true;
-  scene.add(mesh);
-}
-const mtData = [
-  [-120,80,60,90],[150,60,80,120],[-200,-100,70,100],[180,-150,50,80],
-  [-80,-180,90,130],[220,200,60,90],[-260,50,70,100],[100,260,80,120],
-  [-180,220,50,75],[260,-80,70,105]
-];
-mtData.forEach(m=>makeMountain(m[0],m[1],m[2],m[3]));
-
-const roadPoints = [];
+// road curve (mountain, XZ with Y hills)
+const pts = [];
 const N = 60;
-for(let i=0;i<N;i++){
+for (let i=0;i<N;i++){
   const t = i/(N-1);
-  const angle = t * Math.PI * 2.2;
-  const r = 60 + t*10;
-  const x = Math.cos(angle)*r + (Math.sin(t*7)*8);
-  const z = Math.sin(angle)*r + (Math.cos(t*5)*6);
-  const y = Math.sin(t*Math.PI*3)*6 + t*4;
-  roadPoints.push(new THREE.Vector3(x,y,z));
+  const ang = t*Math.PI*2*1.5;
+  const r = 60 + 20*Math.sin(t*3);
+  const x = Math.cos(ang)*r;
+  const z = Math.sin(ang)*r;
+  const y = 4*Math.sin(t*6) + 2*Math.sin(t*12);
+  pts.push(new THREE.Vector3(x,y,z));
 }
-const curve = new THREE.CatmullRomCurve3(roadPoints, false, 'catmullrom', 0.5);
-
-const roadWidth = 8;
-const segments = 240;
-const roadGeo = new THREE.BufferGeometry();
-const pos = [], uv = [], idx = [];
-for(let i=0;i<=segments;i++){
-  const t = i/segments;
-  const p = curve.getPoint(t);
-  const tg = curve.getTangent(t);
-  const lat = new THREE.Vector3(-tg.z, 0, tg.x);
-  if(lat.length() < 1e-6) lat.set(1,0,0);
-  lat.normalize();
-  const left = p.clone().add(lat.clone().multiplyScalar(-roadWidth/2));
-  const right = p.clone().add(lat.clone().multiplyScalar(roadWidth/2));
-  pos.push(left.x, p.y+0.01, left.z, right.x, p.y+0.01, right.z);
-  uv.push(0, t*24, 1, t*24);
+const curve = new THREE.CatmullRomCurve3(pts, true);
+const roadW = 8;
+const segs = 400;
+// build ribbon
+const pos=[], uv=[], idx=[];
+const frames = [];
+for (let i=0;i<=segs;i++){
+  const u = i/segs;
+  const p = curve.getPointAt(u);
+  const tan = curve.getTangentAt(u).normalize();
+  const up = new THREE.Vector3(0,1,0);
+  let right = new THREE.Vector3().crossVectors(tan, up);
+  if (right.length()<1e-4){ right = new THREE.Vector3(1,0,0); }
+  right.normalize();
+  const nrm = new THREE.Vector3().crossVectors(right, tan).normalize();
+  frames.push({p,tan,right,nrm});
+  for (let s=-1;s<=1;s+=2){
+    const pt = p.clone().addScaledVector(right, s*roadW/2);
+    pos.push(pt.x, pt.y+0.05, pt.z);
+    uv.push(u*40, s>0?1:0);
+  }
 }
-for(let i=0;i<segments;i++){
-  const a = i*2, b = i*2+1, c = (i+1)*2, d = (i+1)*2+1;
+for (let i=0;i<segs;i++){
+  const a=i*2, b=i*2+1, c=(i+1)*2, d=(i+1)*2+1;
   idx.push(a,c,b, b,c,d);
 }
+const roadGeo = new THREE.BufferGeometry();
 roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
 roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2));
 roadGeo.setIndex(idx);
 roadGeo.computeVertexNormals();
-const asphaltTex = new THREE.TextureLoader().load('assets/asphalt-diff.jpg', (t)=>{ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(1,24); setProgress(50); });
-const asphaltNorm = new THREE.TextureLoader().load('assets/asphalt-normal.jpg', (t)=>{ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(1,24); });
-const roadMat = new THREE.MeshStandardMaterial({ map:asphaltTex, normalMap:asphaltNorm, roughness:0.85, metalness:0.05 });
-const roadMesh = new THREE.Mesh(roadGeo, roadMat);
-roadMesh.receiveShadow = true;
-scene.add(roadMesh);
-
-const lineGeo = new THREE.BufferGeometry();
-const lpos=[], luv=[];
-for(let i=0;i<=segments;i++){
-  const t=i/segments;
-  const p=curve.getPoint(t);
-  const tg=curve.getTangent(t);
-  const lat=new THREE.Vector3(-tg.z,0,tg.x); if(lat.length()<1e-6) lat.set(1,0,0); lat.normalize();
-  const left=p.clone().add(lat.clone().multiplyScalar(-0.18));
-  const right=p.clone().add(lat.clone().multiplyScalar(0.18));
-  lpos.push(left.x,p.y+0.04,left.z, right.x,p.y+0.04,right.z);
-  luv.push(0,t*48,1,t*48);
+// asphalt texture via canvas
+function makeAsphalt(){
+  const c = document.createElement('canvas'); c.width=256; c.height=256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle='#3a3a3a'; ctx.fillRect(0,0,256,56);
+  for(let i=0;i<4000;i++){ ctx.fillStyle='rgba('+(80+Math.random()*(60)+','+80+Math.random()*60+','+80+Math.random()*60+',.6)'; ctx.fillRect(Math.random()*256,Math.random()*256,2,2);}
+  // lane lines
+  ctx.strokeStyle='#fff'; ctx.lineWidth=6;
+  ctx.setLineDash([40,30]);
+  ctx.beginPath(); ctx.moveTo(128,0); ctx.lineTo(128,256); ctx.stroke();
+  ctx.setLineDash([]);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+  return tex;
 }
-const lidx=[];
-for(let i=0;i<segments;i++){ const a=i*2,b=i*2+1,c=(i+1)*2,d=(i+1)*2+1; lidx.push(a,c,b,b,c,d); }
-lineGeo.setAttribute('position',new THREE.Float32BufferAttribute(lpos,3));
-lineGeo.setAttribute('uv',new THREE.Float32BufferAttribute(luv,2));
-lineGeo.setIndex(lidx);
-const lineTex = new THREE.TextureLoader().load('assets/roadlines/RoadLines007_1K-JPG_Color.jpg', (t)=>{ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(1,48); setProgress(60); });
-const lineMat = new THREE.MeshBasicMaterial({ map:lineTex, transparent:true, opacity:0.95 });
-const lineMesh = new THREE.Mesh(lineGeo, lineMat);
-scene.add(lineMesh);
+const roadMat = new THREE.MeshStandardMaterial({map:makeAsphalt(), roughness:0.9});
+const road = new THREE.Mesh(roadGeo, roadMat);
+road.receiveShadow = true;
+scene.add(road);
 
-const gltfLoader = new GLTFLoader();
-let guardrailModel = null;
-gltfLoader.load('assets/guardrail.glb', (g)=>{ guardrailModel=g.scene; setProgress(70); placeGuardrails(); }, undefined, (e)=>console.warn(e));
-
-function placeGuardrails(){
-  if(!guardrailModel) return;
-  const step = 14;
-  const count = Math.floor(segments/step);
-  for(let i=1;i<count-1;i++){
-    const t = (i*step)/segments;
-    const p = curve.getPoint(t);
-    const tg = curve.getTangent(t);
-    const lat = new THREE.Vector3(-tg.z,0,tg.x); if(lat.length()<1e-6) lat.set(1,0,0); lat.normalize();
-    for(const side of [-1,1]){
-      const pos = p.clone().add(lat.clone().multiplyScalar(side*(roadWidth/2+0.5)));
-      pos.y = p.y + 0.1;
-      const m = guardrailModel.clone();
-      m.position.copy(pos);
-      m.rotation.y = Math.atan2(tg.x, tg.z);
-      m.scale.set(1,1,1);
-      scene.add(m);
-    }
+// guardrails (simple boxes along road edges)
+const grMat = new THREE.MeshStandardMaterial({color:0x999999, metalness:6, roughness:0.4});
+for (let side=-1;side<=1;said+=2){
+  const gpos=[];
+  for (let i=0;i<=segs;i+=4){
+    const f=frames[i];
+    const pt=f.p.clone().addScaledVector(r.right, side*(aroadW/2+0.3));
+    gpos.push(pt.x, pt.y+0.4, pt.z);
+  }
+  // place posts
+  for (let k=0;k<gpos.length;k+=3){
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.15,0.8,0.15), grMat);
+    post.position.set(gpos[k],gpos[k+1],gpos[k+2]);
+    scene.add(post);
   }
 }
 
-let signModel = null;
-gltfLoader.load('assets/warning-sign.glb', (g)=>{ signModel=g.scene; setProgress(80); placeSigns(); }, undefined, (e)=>console.warn(e));
-function placeSigns(){
-  if(!signModel) return;
-  for(let i=1;i<7;i++){
-    const t = i/7;
-    const p = curve.getPoint(t);
-    const tg = curve.getTangent(t);
-    const lat = new THREE.Vector3(-tg.z,0,tg.x); if(lat.length()<1e-6) lat.set(1,0,0); lat.normalize();
-    const pos = p.clone().add(lat.clone().multiplyScalar(-(roadWidth/2+2.5)));
-    pos.y = p.y + 0.2;
-    const m = signModel.clone();
-    m.position.copy(pos);
-    m.rotation.y = Math.atan2(tg.x, tg.z);
-    m.scale.set(2.5,2.5,2.5);
-    scene.add(m);
-  }
+// trees (simple: cylinder trunk + cone foliage)
+function makeTree(x,y,z){
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.3,2,6), new THREE.MeshStandardMaterial({color:0x5a3a1a}));
+  trunk.position.y=1; g.add(trunk);
+  const leaves = new THREE.Mesh(new THREE.ConeGeometry(1.2,2.5,8), new THREE.MeshStandardMaterial({color:0x2d6b2d}));
+  leaves.position.y=3; g.add(leaves);
+  g.position.set(x,y,z);
+  scene.add(g);
+}
+// scatter trees near road
+for (let i=0;i<80;i++){
+  const u = Math.random();
+  const p = curve.getPointAt(u);
+  const off = (Math.random()>0.5?1:-1)*(roadW/2+2+Math.random()*8);
+  const tan = curve.getTangentAt(u);
+  const right = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0,1,0)).normalize();
+  const pos = p.clone().addScaledVector(right, off);
+  makeTree(pos.x, pos.y, pos.z);
 }
 
-let bushModel = null;
-gltfLoader.load('assets/bush.glb', (g)=>{ bushModel=g.scene; setProgress(90); placeBushes(); }, undefined, (e)=>console.warn(e));
-function placeBushes(){
-  if(!bushModel) return;
-  for(let i=0;i<30;i++){
-    const t = Math.random();
-    const p = curve.getPoint(t);
-    const tg = curve.getTangent(t);
-    const lat = new THREE.Vector3(-tg.z,0,tg.x); if(lat.length()<1e-6) lat.set(1,0,0); lat.normalize();
-    const side = Math.random()>0.5?1:-1;
-    const off = roadWidth/2 + 2 + Math.random()*8;
-    const pos = p.clone().add(lat.clone().multiplyScalar(side*off));
-    pos.y = p.y + 0.1;
-    const m = bushModel.clone();
-    m.position.copy(pos);
-    m.rotation.y = Math.random()*Math.PI*2;
-    const s = 0.7 + Math.random()*0.5;
-    m.scale.set(s,s,s);
-    scene.add(m);
-  }
+// mountains (large cones in distance)
+for (let i=0;i<12;i++){
+  const ang = (i/12)*Math.PI*2;
+  const r = 150 + Math.random()*40;
+  const m = new THREE.Mesh(new THREE.ConeGeometry(30+Math.random(*(20), 60+Math.random()*40 ,.8), new THREE.MeshStandardMaterial({color:0x6b7a8a}));
+  m.position.set(Math.cos(ang)*r, 20, Math.sin(ang
+J);
+  scene.add(m);
 }
 
-let car = null;
-let carLoaded = false;
-gltfLoader.load('assets/car.glb', (g)=>{
-  car = g.scene;
-  car.scale.set(1.2,1.2,1.2);
-  const startPt = curve.getPoint(0);
-  car.position.copy(startPt);
-  car.position.y += 0.5;
-  const tg = curve.getTangent(0);
-  car.rotation.y = Math.atan2(tg.x, tg.z);
-  car.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
-  scene.add(car);
-  carLoaded = true;
-  setProgress(100);
-  setTimeout(()=>{ $('loading').style.display='none'; }, 400);
-}, (e)=>{ if(e.lengthComputable) setProgress(95 + 5*(e.loaded/e.total)); }, (e)=>{ console.warn('car err',e); $('loading').innerHTML='<div>Ø®Ø·Ø§ Ø¯Ø± Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ Ù…Ø§Ø´ÛŒÙ†</div>'; });
+// car
+const car = new THREE.Group();
+const bodyMat = new THREE.MeshStandardMaterial({color:0x1e5aa8, metalness:0.4, roughness:0.5});
+const glassMat = new THREE.MeshStandardMaterial({color:0x88ccff, transparent:true, opacity:0.6});
+const wheelMat = new THREE.MeshStandardMaterial({color:0x222222});
+const body = new THREE.Mesh(new THREE.BoxGeometry(1.8,0.7, 4.2), bodyMat);
+body.position.y = 0.6; car.add(body);
+const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.6,0.6,2.2), glassMat);
+cabin.position.set(0,1.2,-0.2); car.add(cabin);
+const hood = new THREE.Mesh(new THREE.BoxGeometry(1.7,0.3,1.2), bodyMat);
+hood.position.set(0,0.95,1.5); car.add(hood);
+function wheel(x,z){ const w=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,0.3,12), wheelMat); w.rotation.z=Math.PI/2; w.position.set(x,0.35,z); car.add(w); }
+wheel(-1,1.3); wheel(1,1.3); wheel(-1,-1.3); wheel(1,-1.3);
+car.position.copy(curve.getPointAt(0));
+scene.add(car);
 
-const state = { gas:false, brake:false, left:false, right:false, nitro:false };
-function bindBtn(id, key){
-  const el = $(id);
-  const down = (e)=>{ e.preventDefault(); state[key]=true; };
-  const up = (e)=>{ e.preventDefault(); state[key]=false; };
-  el.addEventListener('touchstart', down, {passive:false});
-  el.addEventListener('touchend', up, {passive:false});
-  el.addEventListener('touchcancel', up, {passive:false});
-  el.addEventListener('mousedown', down);
-  el.addEventListener('mouseup', up);
-  el.addEventListener('mouseleave', up);
+// state
+const state = {gas:false, brake:false, left:false, right:false, nitro:false, speed:0, t:0};
+let started = false;
+
+// controls wiring
+function bind(id, key){
+  const el = document.getElementById(id);
+  const set = (v)=>{ state[key]=v; };
+  el.addEventListener('touchstart', e=>{preventDefault(); set(true);}, {passive:false});
+  el.addEventListener('touchend', e=>{preventDefault(); set(false);}, {passive:false});
+  el.addEventListener('mousedown', ()=>set(true));
+  el.addEventListener('mouseup', ()=>set(false));
+  el.addEventListener('mouseleave', ()=>set(false));
 }
-bindBtn('gas','gas'); bindBtn('brake','brake'); bindBtn('left','left'); bindBtn('right','right'); bindBtn('nitro','nitro');
+bind('gas','gas'); bind('brake','brake'); bind('left','left'); bind('right','right'); bind('nitro','nitro');
 
 window.addEventListener('keydown', e=>{
-  if(e.key==='ArrowUp'||e.key==='w') state.gas=true;
+  if(e.key==='ArrowUp'<|e.key==='w') state.gas=true;
   if(e.key==='ArrowDown'||e.key==='s') state.brake=true;
   if(e.key==='ArrowLeft'||e.key==='a') state.left=true;
   if(e.key==='ArrowRight'||e.key==='d') state.right=true;
   if(e.key==='Shift') state.nitro=true;
 });
 window.addEventListener('keyup', e=>{
-  if(e.key==='ArrowUp'||e.key==='w') state.gas=false;
-  if(e.key==='ArrowDown'||e.key==='s') state.brake=false;
-  if(e.key==='ArrowLeft'||e.key==='a') state.left=false;
-  if(e.key==='ArrowRight'||e.key==='d') state.right=false;
-  if(e.key==='Shift') state.nitro=false;
-});
-
-let speed = 0;
-let steer = 0;
-const maxSpeed = 28;
-const accel = 12;
-const brakeDecel = 18;
-const friction = 6;
-let started = false;
-$('startBtn').addEventListener('click', ()=>{ started=true; $('start').style.display='none'; });
-$('startBtn').addEventListener('touchend', ()=>{ started=true; $('start').style.display='none'; });
-
-let last = performance.now();
-function update(dt){
-  if(!carLoaded || !started) return;
-  const steerTarget = (state.left?-1:0)+(state.right?1:0);
-  steer += (steerTarget - steer)*Math.min(1, dt*8);
-  if(state.gas){
-    speed += (state.nitro?accel*2.2:accel)*dt;
-  } else if(state.brake){
-    speed -= brakeDecel*dt;
-  } else {
-    if(speed>0) speed = Math.max(0, speed - friction*dt);
-    else if(speed<0) speed = Math.min(0, speed + friction*dt);
-  }
-  speed = Math.max(-6, Math.min(maxSpeed, speed));
-  const forward = new THREE.Vector3(Math.sin(car.rotation.y), 0, Math.cos(car.rotation.y));
-  car.rotation.y += steer * speed * dt * 0.06;
-  car.position.add(forward.multiplyScalar(speed*dt));
-  car.position.y = 0.5;
-  $('speed').textContent = Math.round(Math.abs(speed)*3.6);
-}
-
-function animate(){
-  requestAnimationFrame(animate);
-  const now = performance.now();
-  const dt = Math.min(0.05, (now-last)/1000);
-  last = now;
-  update(dt);
-  if(carLoaded){
-    const behind = new THREE.Vector3(Math.sin(car.rotation.y),0,Math.cos(car.rotation.y)).multiplyScalar(-9);
-    const targetCam = car.position.clone().add(behind).add(new THREE.Vector3(0,4.5,0));
-    camera.position.lerp(targetCam, 0.12);
-    camera.lookAt(car.position.clone().add(new THREE.Vector3(0,1,0)));
-  }
-  renderer.render(scene, camera);
-}
-animate();
-
-window.addEventListener('resize', ()=>{
-  camera.aspect = window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-</script>
-</body>
-</html>
+  if(e.key==='ArrowUp'<|e.key==='w') state.gas=false;
+  if(e.key==='ArrowDown'||e.key==='s'öÇ6S°¢–b†Ræ¶W“ÓÓÒt'&÷tÆVgBwÇÆRæ¶W“ÓÓÒvr’7FFRæÆVgCÖfÇ6S°¢–b†Ræ¶W“ÓÓÒt'&÷u&–v‡BwÇÆRæ¶W“ÓÓÒvBr’7FFRç&–v‡CÖfÇ6S°¢–b†Ræ¶W“ÓÓÒu6†–gBr’7FFRææ—G&óÖfÇ6S°§Ò“° ¦Fö7VÖVçBævWDVÆVÖVçD'”–B‚vòr’æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÂ‚“Óç°¢Fö7VÖVçBævWDVÆVÖVçD'”–B‚w7F'Br’ç7G–ÆRæF—7Æ“ÒvæöæRs°¢Fö7VÖVçBævWDVÆVÖVçD,”–B‚v7G&Ç2r’ç7G–ÆRæF—7Æ“ÒvfÆW‚s°¢7F'FVBÒG'VS°§Ò“° ¦gVæ7F–öâ6†V6µ&÷FFR‚—°¢6öç7B&÷BÒFö7VÖVçBævWDVÆVÖVçD'”–B‚w&÷FFRr“°¢–b†–ææW%v–GF‚Â–ææW$†V–v‡B—²&÷Bç7G–ÆRæF—7Æ“ÒvfÆW‚s²ÒVÇ6R²&÷Bç7G–ÆRæF—7Æ“ÒvæöæRs²Ğ§Ğ¦6†V6µ&÷FFR‚“°¦FDWfVçDÆ—7FVæW"‚w&W6—¦RrÂ‚“Óç²&VæFW&W"ç6WE6—¦R†–ææW%v–GF‚Æ–ææW$†V–v‡B“²6ÖW&æ7V7CÖ–ææW%v–GF‚ö–ææW$†V–v‡C²6ÖW&çWFFU&ö¦V7F–öäÖG&—‚‚“²6†V6µ&÷FFR‚“²Ò“° ¦6öç7B7DVÂÒFö7VÖVçBævWDVÆVÖVçD'”–B‚w7Br“° ¦ÆWBÆ7BÒW&f÷&Öæ6Rææ÷r‚“°¦gVæ7F–öâæ–ÖFR‚—°¢&WVW7Dæ–ÖF–öäg&ÖR†æ–ÖFR“°¢6öç7Bæ÷rÒW&f÷&Öæ6Rææ÷r‚“°¢6öç7BGBÒÖF‚æÖ–âƒãRÂ†æ÷rÖÆ7B’ó“°¢Æ7BÒæ÷s° ¢–b‡7F'FVB—°¢òò7FVW&–æp¢6öç7B7FVW"Ò‡7FFRæÆVgCòÓ£’²‡7FFRç&–v‡Có£“°¢6"ç&÷FF–öâç’³Ò7FVW"£"ã"¦GB¢ƒ·7FFRç7VVB£ã“°¢òò7VV@¢6öç7B66VÂÒ7FFRæv2ò‡7FFRææ—G&óóƒ£’’¢°¢6öç7BFV6VÂÒ7FFRæ'&¶Rò"¢"ãS°¢–b‡7FFRæv2’7FFRç7VVB³Ò66VÂ¦GC°¢VÇ6R7FFRç7VVBÓÒFV6VÂ¦GC°¢–b‡7FFRç7VVBÂ’7FFRç7VVBÒ°¢–b‡7FFRç7VVBâ‡7FFRææ—G&óóCS£#‚’’7FFRç7VVBÒ7FFRææ—G&óóCS£#ƒ°¢òòÖ÷fP¢6öç7BF—"ÒæWrD…$TRåfV7F÷#2ƒÃÃ’æÇ•VFW&æ–öâ†6"çVFW&æ–öâ“°¢6"ç÷6—F–öâæFE66ÆVEfV7F÷"†F—"Â7FFRç7VVB¦GB“°¢òò6æ6"FòæV&W7B&öB†V–v‡@¢ÆWB&W7DF—7CÔ–æf–æ—G’Â&W7E“Ó°¢f÷"†ÆWB“Ó¶“Ã×6Vw3¶’²²—²6öç7BcÖg&ÖW5¶•Ó²6öç7BGƒÖbçç‚Ö6"ç÷6—F–öâç‚ÂG£Öbçç¢Ö6"ç÷6—F–öâç£²6öç7BCÖG‚¦G‚¶G¢¦G£²–b†CÆ&W7DF—7B—¶&W7DF—7CÖC¶&W7E“Öbçç“·ÒĞ¢6"ç÷6—F–öâç’Ò&W7E’²ãS°¢–b†6"ç÷6—F–öâç’ÂÓR’6"ç÷6—F–öâç’ÒÓS°¢òò6ÖW&föÆÆ÷p¢6öç7B6Õ÷2Ò6"ç÷6—F–öâæ6ÆöæR‚’æFB†æWrD…$TRåfV7F÷#2ƒÃBÃ’æÇ•VFW&æ–öâ†6"çVFW&æ–öâ’æ×VÇF—Ç•66Æ"ƒ’’æFE66ÆVEfV7F÷"†F—"ÂÓ"“°¢òò6–×ÆW#¢&V†–æBæB&÷fP¢6öç7B&V†–æBÒF—"æ6ÆöæR‚’æ×VÇF—Ç•66Æ"‚Ó“°¢6ÖW&ç÷6—F–öâæÆW'†6"ç÷6—F–öâæ6ÆöæR‚’æFB†&V†–æB’æFB†æWrD…$TRåfV7F÷#2ƒÃRÃ’’Âã“°¢6ÖW&æÆöö´B†6"ç÷6—F–öâæ6ÆöæR‚’æFB†æWrD…$TRåfV7F÷#2ƒÃÃ’’“°¢7DVÂçFW‡D6öçFVçBÒÖF‚ç&÷VæB‡7FFRç7VVB£2ãb“°¢Ğ¢&VæFW&W"ç&VæFW"‡66VæRÂ6ÖW&“°§Ğ¦æ–ÖFR‚“°£Â÷67&—Cà£Âö&öG“à£Âö‡FÖÃà
