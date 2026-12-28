@@ -3933,6 +3933,46 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
   document.body.appendChild(dash);
   var swheel = document.getElementById('swheel');
 
+  // انتخاب زمان و هوا
+  var WX_NAMES = { auto: 'خودکار', sunny: 'آفتابی', cloudy: 'ابری', rainy: 'بارانی', moonlit: 'شب مهتابی' };
+  var wxWrap = document.createElement('div');
+  wxWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
+  var wxRow = document.createElement('div');
+  wxRow.className = 'settingsRow';
+  wxRow.style.cssText = 'flex-direction:column;align-items:stretch;gap:8px';
+  wxRow.innerHTML = '<span>زمان و هوا</span>';
+  wxRow.appendChild(wxWrap);
+  Object.keys(WX_NAMES).forEach(function (k) {
+    var b = document.createElement('button');
+    b.className = 'btn';
+    b.dataset.k = k;
+    b.style.cssText = 'flex:1 1 28%;min-width:70px;padding:8px 6px;font-size:12px';
+    b.textContent = WX_NAMES[k];
+    b.addEventListener('click', function () {
+      save.wx = k; persist(); syncWxUi();
+      applySky(wxSky());
+    });
+    wxWrap.appendChild(b);
+  });
+  var setPanel = document.getElementById('settings');
+  var backSetBtn = document.getElementById('btnBackSet');
+  if (setPanel && backSetBtn) backSetBtn.parentNode.insertBefore(wxRow, backSetBtn);
+  function wxSky() {
+    if (save.wx && save.wx !== 'auto') return save.wx;
+    if (state.screen === 'play' && state.stage >= 0) return STAGES[state.stage].sky;
+    if (state.screen === 'menu' && state.stage >= 0) return STAGES[state.stage].sky;
+    return 'sunset';
+  }
+  function syncWxUi() {
+    var cur = save.wx || 'auto';
+    var bs = wxWrap.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) {
+      var on = bs[i].dataset.k === cur;
+      bs[i].style.background = on ? '#ff9a3c' : '';
+      bs[i].style.color = on ? '#1b1b22' : '';
+    }
+  }
+
   // لایهٔ خطوط سرعت
   var fx = document.createElement('canvas');
   fx.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5';
@@ -3953,15 +3993,18 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
 
   // ---------- آسمان و آب‌وهوا ----------
   var SKIES = {
-    sunset: { stops: [[0, '#0d1b3e'], [0.28, '#2c3566'], [0.48, '#a4517a'], [0.63, '#e8734a'], [0.76, '#f7a25c'], [0.9, '#ffd79a'], [1, '#ffe9c3']], fog: 0xdd8a5e, fogD: 0.0019, sun: 0xffb066, sunI: 2.1, hemiS: 0xffcf9e, hemiG: 0x2c3f24, hemiI: 0.85, expo: 1.05, night: 0 },
-    day: { stops: [[0, '#1f5fa8'], [0.4, '#5da4e0'], [0.72, '#a8d4f2'], [1, '#e6f2fb']], fog: 0xbfd9ee, fogD: 0.0013, sun: 0xfff3dc, sunI: 2.5, hemiS: 0xdff0ff, hemiG: 0x3b5a2a, hemiI: 1.05, expo: 1.0, night: 0 },
-    overcast: { stops: [[0, '#4a5560'], [0.5, '#7b8791'], [0.85, '#b9c2c7'], [1, '#d5dbdf']], fog: 0x9aa6ae, fogD: 0.0032, sun: 0xdfe6ea, sunI: 1.0, hemiS: 0xd8e2ea, hemiG: 0x35402e, hemiI: 1.0, expo: 0.95, night: 0 },
-    night: { stops: [[0, '#050818'], [0.45, '#0d1736'], [0.72, '#1d2a52'], [0.9, '#33406b'], [1, '#4a5578']], fog: 0x141d38, fogD: 0.0026, sun: 0x8fa4d8, sunI: 0.55, hemiS: 0x5d6f9e, hemiG: 0x0f1310, hemiI: 0.5, expo: 1.2, night: 1 }
+    sunny: { stops: [[0, '#1c5fb8'], [0.45, '#4f9ee8'], [0.75, '#9fd2f6'], [1, '#e9f5ff']], fog: 0xc4e0f5, fogD: 0.0011, sun: 0xfff6e0, sunI: 2.9, hemiS: 0xe3f2ff, hemiG: 0x3d5e2a, hemiI: 1.15, expo: 1.02, night: 0, rain: 0 },
+    cloudy: { stops: [[0, '#3f4b57'], [0.5, '#77848f'], [0.85, '#b3bdc3'], [1, '#cfd6da']], fog: 0x9aa6ae, fogD: 0.003, sun: 0xdfe6ea, sunI: 1.15, hemiS: 0xd6e0e8, hemiG: 0x36402c, hemiI: 1.05, expo: 0.98, night: 0, rain: 0 },
+    rainy: { stops: [[0, '#242c35'], [0.45, '#46525c'], [0.82, '#77848d'], [1, '#98a2a9']], fog: 0x646f78, fogD: 0.0055, sun: 0xa8b4bd, sunI: 0.7, hemiS: 0xa6b5c1, hemiG: 0x232b20, hemiI: 0.9, expo: 0.9, night: 0, rain: 1 },
+    moonlit: { stops: [[0, '#040818'], [0.42, '#0b1533'], [0.72, '#1a2950'], [0.9, '#2c3f6d'], [1, '#43517a']], fog: 0x121c36, fogD: 0.0023, sun: 0xb8c8f0, sunI: 0.8, hemiS: 0x6f83b8, hemiG: 0x10140f, hemiI: 0.58, expo: 1.28, night: 1, rain: 0 },
+    sunset: { stops: [[0, '#0d1b3e'], [0.28, '#2c3566'], [0.48, '#a4517a'], [0.63, '#e8734a'], [0.76, '#f7a25c'], [0.9, '#ffd79a'], [1, '#ffe9c3']], fog: 0xdd8a5e, fogD: 0.0019, sun: 0xffb066, sunI: 2.1, hemiS: 0xffcf9e, hemiG: 0x2c3f24, hemiI: 0.85, expo: 1.05, night: 0, rain: 0 }
   };
+  var SKY_ALIAS = { day: 'sunny', overcast: 'cloudy', night: 'moonlit' };
+  function skyOf(name) { name = SKY_ALIAS[name] || name; return SKIES[name] ? name : 'sunny'; }
   var skyTexCache = {};
   function skyTexFor(name) {
     if (skyTexCache[name]) return skyTexCache[name];
-    var st = SKIES[name].stops;
+    var st = SKIES[skyOf(name)].stops;
     var c = document.createElement('canvas'); c.width = 4; c.height = 512;
     var x = c.getContext('2d');
     var g = x.createLinearGradient(0, 0, 0, 512);
@@ -3971,7 +4014,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     skyTexCache[name] = t;
     return t;
   }
-  var skyMat = new T.MeshBasicMaterial({ map: skyTexFor('sunset'), side: 1, depthWrite: false, fog: false });
+  var skyMat = new T.MeshBasicMaterial({ map: skyTexFor('sunny'), side: 1, depthWrite: false, fog: false });
   scene.add(new T.Mesh(new T.SphereGeometry(1800, 32, 20), skyMat));
   scene.fog = new T.FogExp2(0xdd8a5e, 0.0019);
 
@@ -4030,8 +4073,27 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
   })();
   scene.add(rays);
 
+  // باران: قطره‌های کشیده دور دوربین
+  var rainGroup = new T.Group(); rainGroup.visible = false; scene.add(rainGroup);
+  var rainDrops = [];
+  (function () {
+    var rc2 = document.createElement('canvas'); rc2.width = 4; rc2.height = 32;
+    var rx2 = rc2.getContext('2d'); var rg2 = rx2.createLinearGradient(0, 0, 0, 32);
+    rg2.addColorStop(0, 'rgba(215,232,255,0)'); rg2.addColorStop(0.5, 'rgba(215,232,255,0.9)'); rg2.addColorStop(1, 'rgba(215,232,255,0)');
+    rx2.fillStyle = rg2; rx2.fillRect(0, 0, 4, 32);
+    var rtex2 = new T.CanvasTexture(rc2);
+    for (var di = 0; di < 120; di++) {
+      var dsp = new T.Sprite(new T.SpriteMaterial({ map: rtex2, transparent: true, opacity: 0.5, depthWrite: false, fog: false }));
+      dsp.scale.set(0.07, 1.1, 1);
+      rainDrops.push({ s: dsp, ready: 0 });
+      rainGroup.add(dsp);
+    }
+  })();
+
+  var nightMode = 0, rainMode = 0;
   function applySky(name) {
-    var s = SKIES[name] || SKIES.sunset;
+    name = skyOf(name);
+    var s = SKIES[name];
     skyMat.map = skyTexFor(name);
     skyMat.needsUpdate = true;
     scene.fog.color.setHex(s.fog);
@@ -4042,19 +4104,37 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     hemi.groundColor.setHex(s.hemiG);
     hemi.intensity = s.hemiI;
     renderer.toneMappingExposure = s.expo;
-    var showSun = !s.night && name !== 'overcast';
-    sunBall.visible = showSun;
+    nightMode = s.night;
+    rainMode = s.rain;
+    rainGroup.visible = !!rainMode;
+    var showSun = !s.night && name !== 'cloudy' && name !== 'rainy';
+    var showMoon = name === 'moonlit';
+    sunBall.visible = showSun || showMoon;
+    sunBall.scale.setScalar(showMoon ? 0.62 : 1);
+    sunBall.material.color.setHex(showMoon ? 0xe6eeff : (name === 'sunny' ? 0xfffbe8 : 0xfff3c0));
     sunGlow.visible = showSun;
     rays.visible = showSun;
-    nightMode = s.night;
+    // چراغ‌های خیابان فقط شب روشن می‌شوند
+    if (typeof lampGlows !== 'undefined') {
+      lampGlows.forEach(function (g) { g.material.opacity = nightMode ? 0.95 : 0; });
+    }
+    if (typeof lampHeadMat !== 'undefined') {
+      lampHeadMat.color.setHex(nightMode ? 0xfff0c4 : 0x8d9096);
+      lampHeadMat.emissiveIntensity = nightMode ? 2.6 : 0;
+    }
+    // هوای بارانی: آسفالت خیس و براق
+    roadMat.roughness = rainMode ? 0.42 : 0.8;
+    roadMat.clearcoat = rainMode ? 0.85 : 0.55;
+    roadMat.clearcoatRoughness = rainMode ? 0.12 : 0.3;
+    roadMat.envMapIntensity = rainMode ? 0.95 : 0.85;
+    roadMat.color.setHex(rainMode ? 0x6f7880 : 0xffffff);
   }
-  var nightMode = 0;
 
   // ---------- مسیر جاده (کوهستانی: بالا و پایین می‌رود) ----------
   var ROAD_HALF = 7.0;
   var SHOULDER = 2.2;
   var Z_START = -260;
-  var Z_END = 1750;
+  var Z_END = 3300;
   var offRoadLimit = ROAD_HALF + 2.6;
 
   function centerX(z) { return 58 * Math.sin(z * 0.0032) + 20 * Math.sin(z * 0.0071 + 1.1); }
@@ -4377,6 +4457,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
 
   // تیرهای چراغ
   var lampGlows = [];
+  var lampHeadMat = new T.MeshStandardMaterial({ color: 0x8d9096, emissive: 0xffcc66, emissiveIntensity: 0 });
   function lampPost() {
     var g = new T.Group();
     var mat = new T.MeshStandardMaterial({ color: 0x555b60, metalness: 0.5, roughness: 0.6 });
@@ -4384,9 +4465,9 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     pole.position.y = 4.25; g.add(pole);
     var arm = new T.Mesh(new T.BoxGeometry(2.2, 0.14, 0.14), mat);
     arm.position.set(-1.0, 8.4, 0); g.add(arm);
-    var head = new T.Mesh(new T.BoxGeometry(1.1, 0.18, 0.5), new T.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffcc66, emissiveIntensity: 1.4 }));
+    var head = new T.Mesh(new T.BoxGeometry(1.1, 0.18, 0.5), lampHeadMat);
     head.position.set(-2.0, 8.3, 0); g.add(head);
-    var gl = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xffcc77, transparent: true, opacity: 0.25, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+    var gl = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xffcc77, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
     gl.position.set(-2.0, 8.15, 0); gl.scale.set(7, 7, 1);
     g.add(gl);
     lampGlows.push(gl);
@@ -4461,16 +4542,17 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     function frnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
     var CHUNK = 160;
     var chunks = {};
-    for (var tz = Z_START + 8; tz < Z_END; tz += 17) {
+    for (var tz = Z_START + 8; tz < Z_END; tz += 11) {
       var cx = centerX(tz), dx = centerDX(tz), ang = Math.atan(dx);
       var ck = Math.floor(tz / CHUNK);
       if (!chunks[ck]) chunks[ck] = [];
       [-1, 1].forEach(function (side) {
         var nx = Math.cos(ang) * side, nz = -Math.sin(ang) * side;
         var list = [];
-        if (frnd() < 0.30) list.push([13 + frnd() * 9, 1.7 + frnd() * 0.9]);
-        if (frnd() < 0.18) list.push([24 + frnd() * 16, 2.2 + frnd() * 1.0]);
-        if (frnd() < 0.08) list.push([46 + frnd() * 24, 2.8 + frnd() * 1.2]);
+        if (frnd() < 0.70) list.push([12 + frnd() * 9, 1.7 + frnd() * 0.9]);
+        if (frnd() < 0.55) list.push([22 + frnd() * 17, 2.1 + frnd() * 1.1]);
+        if (frnd() < 0.34) list.push([42 + frnd() * 30, 2.6 + frnd() * 1.3]);
+        if (frnd() < 0.18) list.push([74 + frnd() * 55, 3.0 + frnd() * 1.4]);
         list.forEach(function (it) {
           var d = it[0];
           var x = cx + nx * d + (frnd() - 0.5) * 4, z = tz + nz * d + frnd() * 10;
@@ -4587,10 +4669,10 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
       g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
       g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
       g.setIndex(idx);
-      return g;
+      return { g: g, pos: pos, idx: idx };
     }
     for (p = 0; p < nParts; p++) {
-      var m = meta[p], g = readGeo(m);
+      var m = meta[p], R = readGeo(m), g = R.g;
       if (m.kind === 0) {
         var mesh = new T.Mesh(g, carMat);
         mesh.rotation.y = Math.PI;
@@ -4603,11 +4685,50 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
         reflCar.add(rmesh);
         reflCar.visible = true;
       } else {
+        // جداسازی لاستیک گرد از گلگیر: فقط لاستیک می‌چرخد و گلگیر ثابت می‌ماند
+        var iw = [], ist = [], R2 = 0.56 * 0.56, sx = 0, sy = 0, sz = 0, nc = 0;
+        for (var ti2 = 0; ti2 < R.idx.length; ti2 += 3) {
+          var ia = R.idx[ti2], ib = R.idx[ti2 + 1], ic = R.idx[ti2 + 2];
+          var inW = true, ids = [ia, ib, ic];
+          for (var kk = 0; kk < 3; kk++) {
+            var vo2 = ids[kk] * 3, yy2 = R.pos[vo2 + 1], zz2 = R.pos[vo2 + 2];
+            if (yy2 * yy2 + zz2 * zz2 > R2) { inW = false; break; }
+          }
+          if (inW) iw.push(ia, ib, ic); else ist.push(ia, ib, ic);
+        }
+        function sub(idxArr) {
+          var gg = new T.BufferGeometry();
+          gg.setAttribute('position', g.getAttribute('position'));
+          gg.setAttribute('normal', g.getAttribute('normal'));
+          gg.setAttribute('uv', g.getAttribute('uv'));
+          gg.setIndex(idxArr);
+          return gg;
+        }
+        // بخش ثابت (گلگیر) روی بدنه
+        if (ist.length) {
+          var fmesh = new T.Mesh(sub(ist), carMat);
+          fmesh.position.set(-m.cx, m.cy, -m.cz);
+          fmesh.rotation.y = Math.PI;
+          fmesh.castShadow = true; fmesh.receiveShadow = true;
+          car.add(fmesh);
+        }
+        // بخش گرد (لاستیک) روی محور خودش می‌چرخد
+        var seen = {};
+        for (var vi2 = 0; vi2 < iw.length; vi2++) {
+          if (seen[iw[vi2]]) continue;
+          seen[iw[vi2]] = 1;
+          var vo3 = iw[vi2] * 3;
+          sx += R.pos[vo3]; sy += R.pos[vo3 + 1]; sz += R.pos[vo3 + 2]; nc++;
+        }
+        var wcx = nc ? sx / nc : 0, wcy = nc ? sy / nc : 0, wcz = nc ? sz / nc : 0;
+        var wg = sub(iw);
+        wg.translate(-wcx, -wcy, -wcz);
         var pivot = new T.Group();
         pivot.position.set(-m.cx, m.cy, -m.cz);
         var yaw = new T.Group();
         yaw.rotation.y = Math.PI;
-        var wm = new T.Mesh(g, carMat);
+        var wm = new T.Mesh(wg, carMat);
+        wm.position.set(wcx, wcy, wcz);
         wm.castShadow = true;
         yaw.add(wm);
         pivot.add(yaw);
@@ -4924,22 +5045,22 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
 
   // ---------- حالت بازی، مراحل، ذخیره ----------
   var STAGES = [
-    { n: 'جادهٔ کوهستان', d: 500, t: 24, tr: 0.30, sky: 'sunset' },
-    { n: 'گردنهٔ مه‌آلود', d: 650, t: 28, tr: 0.40, sky: 'overcast' },
-    { n: 'پیچ‌های تند', d: 800, t: 33, tr: 0.50, sky: 'day' },
-    { n: 'آفتاب نیم‌روز', d: 950, t: 38, tr: 0.55, sky: 'day' },
-    { n: 'غروب خونین', d: 1050, t: 41, tr: 0.60, sky: 'sunset' },
-    { n: 'شب و مهتاب', d: 1150, t: 45, tr: 0.55, sky: 'night' },
-    { n: 'شاهراه کوه', d: 1250, t: 47, tr: 0.65, sky: 'day' },
-    { n: 'کامیون‌ها', d: 1300, t: 49, tr: 0.85, sky: 'overcast' },
-    { n: 'آمبولانس', d: 1350, t: 50, tr: 0.75, sky: 'sunset' },
-    { n: 'شب سرد', d: 1400, t: 53, tr: 0.70, sky: 'night' },
-    { n: 'جادهٔ برفی', d: 1450, t: 54, tr: 0.75, sky: 'overcast' },
-    { n: 'سراشیبی', d: 1500, t: 54, tr: 0.80, sky: 'day' },
-    { n: 'طوفان غروب', d: 1550, t: 55, tr: 0.90, sky: 'sunset' },
-    { n: 'آخرین گردنه', d: 1600, t: 56, tr: 0.95, sky: 'night' },
-    { n: 'قهرمان کوهستان', d: 1680, t: 57, tr: 1.0, sky: 'sunset' },
-    { n: 'افسانه', d: 1740, t: 56, tr: 1.0, sky: 'night' }
+    { n: 'جادهٔ کوهستان', d: 700, t: 32, tr: 0.30, sky: 'sunny' },
+    { n: 'گردنهٔ ابری', d: 950, t: 41, tr: 0.40, sky: 'cloudy' },
+    { n: 'پیچ‌های تند', d: 1150, t: 47, tr: 0.50, sky: 'sunny' },
+    { n: 'آفتاب نیم‌روز', d: 1350, t: 54, tr: 0.55, sky: 'sunny' },
+    { n: 'غروب خونین', d: 1500, t: 59, tr: 0.60, sky: 'sunset' },
+    { n: 'شب و مهتاب', d: 1650, t: 64, tr: 0.55, sky: 'moonlit' },
+    { n: 'باران کوهستان', d: 1800, t: 68, tr: 0.65, sky: 'rainy' },
+    { n: 'کامیون‌ها', d: 1900, t: 70, tr: 0.85, sky: 'cloudy' },
+    { n: 'آمبولانس', d: 2000, t: 72, tr: 0.75, sky: 'rainy' },
+    { n: 'شب سرد', d: 2100, t: 74, tr: 0.70, sky: 'moonlit' },
+    { n: 'جادهٔ بارانی', d: 2200, t: 75, tr: 0.80, sky: 'rainy' },
+    { n: 'سراشیبی', d: 2350, t: 78, tr: 0.80, sky: 'sunny' },
+    { n: 'طوفان غروب', d: 2500, t: 80, tr: 0.90, sky: 'sunset' },
+    { n: 'آخرین گردنه', d: 2650, t: 82, tr: 0.95, sky: 'moonlit' },
+    { n: 'قهرمان کوهستان', d: 2800, t: 84, tr: 1.0, sky: 'cloudy' },
+    { n: 'افسانه', d: 3000, t: 88, tr: 1.0, sky: 'sunset' }
   ];
   var PAINTS = [
     { n: 'آبی اصلی', c: null },
@@ -4953,7 +5074,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     { n: 'نقره‌ای', c: 0xc8ccd2 },
     { n: 'فیروزه‌ای', c: 0x1fa8a0 }
   ];
-  var save = { unlocked: 1, stars: [], best: [], color: 0, vol: 70, sens: 100, quality: 1, shake: 1, freeBest: 0, camMode: 0 };
+  var save = { unlocked: 1, stars: [], best: [], color: 0, vol: 70, sens: 100, quality: 1, shake: 1, freeBest: 0, camMode: 0, wx: 'auto' };
   try {
     var raw = localStorage.getItem('peykan_v3');
     if (raw) {
@@ -5208,7 +5329,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     warn.style.display = 'none';
     silenceEngine();
     fx.getContext('2d').clearRect(0, 0, fx.width, fx.height);
-    applySky('sunset');
+    applySky(wxSky());
     document.documentElement.style.background = '#0a0a12';
     placeCarAtStart();
     traffic.forEach(function (v) { v.g.visible = false; });
@@ -5227,12 +5348,12 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
       var st = STAGES[idx];
       state.timeLeft = st.t;
       state.stageLen = st.d;
-      applySky(st.sky);
+      applySky(wxSky());
       setTrafficCount(st.tr);
     } else {
       state.timeLeft = 0;
       state.stageLen = 0;
-      applySky('sunset');
+      applySky(wxSky());
       setTrafficCount(0.5);
     }
     resetCameraBehind();
@@ -5406,6 +5527,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
   }
 
   function syncSettingsUi() {
+    syncWxUi();
     $('vol').value = save.vol;
     $('sens').value = save.sens;
     $('quality').checked = !!save.quality;
@@ -5537,12 +5659,12 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
 
     // حالت رانندگی آزاد: مسیر دوار می‌شود
     if (s.stage < 0 && car.position.z > Z_END - 5) {
-      car.position.z -= 1900;
-      s.startZ -= 1900;
+      car.position.z -= 3000;
+      s.startZ -= 3000;
     }
     if (s.stage < 0 && car.position.z < Z_START + 20) {
-      car.position.z += 1900;
-      s.startZ += 1900;
+      car.position.z += 3000;
+      s.startZ += 3000;
     }
 
     // ارتفاع و شیب جاده
@@ -5711,6 +5833,20 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     car.rotation.set(0, t * 0.35, 0);
   }
 
+  function updateRain(dt) {
+    var cx = car.position.x, cy = centerY(car.position.z), cz = car.position.z;
+    for (var i = 0; i < rainDrops.length; i++) {
+      var d = rainDrops[i], p = d.s.position;
+      if (!d.ready || p.y < cy - 1.5 || Math.abs(p.z - cz - 16) > 48 || Math.abs(p.x - cx) > 42) {
+        d.ready = 1;
+        p.x = cx + (Math.random() - 0.5) * 70;
+        p.y = cy + 8 + Math.random() * 22;
+        p.z = cz + 16 + (Math.random() - 0.5) * 80;
+      }
+      p.y -= 30 * dt;
+      p.x += 3.5 * dt;
+    }
+  }
   var lastT2 = 0;
   function loop() {
     requestAnimationFrame(loop);
@@ -5721,13 +5857,14 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     else if (state.screen === 'menu') updateMenuCamera(dt);
     rays.rotation.y += 0.0004;
     var cz0 = car.position.z;
-    lampGlows.forEach(function (g) { g.material.opacity = nightMode ? 0.9 : 0.22; });
+    lampGlows.forEach(function (g) { g.material.opacity = nightMode ? 0.95 : 0; });
+    if (rainMode) updateRain(dt);
     for (var li = 0; li < lampList.length; li++) {
       var lz2 = lampList[li].z;
       lampList[li].g.visible = (lz2 > cz0 - 130 && lz2 < cz0 + 330);
     }
     for (var ci = 0; ci < forestChunks.length; ci++) {
-      forestChunks[ci].m.visible = (forestChunks[ci].zc > cz0 - 90 && forestChunks[ci].zc < cz0 + 420);
+      forestChunks[ci].m.visible = (forestChunks[ci].zc > cz0 - 110 && forestChunks[ci].zc < cz0 + 380);
     }
     renderer.render(scene, camera);
   }
