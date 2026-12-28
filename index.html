@@ -15,7 +15,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:
 .stat .lbl{opacity:.75;font-size:11px}
 .stat .val b{font-size:16px;font-variant-numeric:tabular-nums}
 #hudPen{position:fixed;top:96px;left:50%;transform:translateX(-50%);color:#ffd7d7;font-weight:bold;font-size:17px;text-shadow:0 2px 6px #b00;opacity:0;transition:opacity .2s}
-#btnPause{position:fixed;bottom:18px;left:14px;z-index:16;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(10,14,26,.55);color:#fff;font-size:18px;display:none;align-items:center;justify-content:center}
+#btnPause{position:fixed;top:108px;left:12px;z-index:16;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(10,14,26,.55);color:#fff;font-size:18px;display:none;align-items:center;justify-content:center}
 
 /* ---------- overlays ---------- */
 .overlay{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;z-index:30;text-align:center;
@@ -71,11 +71,35 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:
 #goMsg{font-size:14px;opacity:.85;line-height:1.8}
 
 /* controls */
-.controls{position:fixed;bottom:10px;left:0;right:0;display:none;justify-content:space-between;padding:0 12px;z-index:15;pointer-events:none}
-.controls .col{display:flex;flex-direction:column;gap:8px;pointer-events:auto}
-.btnC{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);color:#fff;font-size:21px;display:flex;align-items:center;justify-content:center;touch-action:none;backdrop-filter:blur(3px)}
-.btnC:active{background:rgba(255,255,255,.5)}
-.btnC.nitro{background:rgba(255,152,0,.45);border-color:rgba(255,200,120,.8);font-size:16px;font-weight:bold}
+.controls{position:fixed;bottom:0;left:0;right:0;display:none;justify-content:space-between;align-items:flex-end;padding:0 16px 22px;z-index:15;pointer-events:none;direction:ltr}
+.controls .col{display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+.steerPad{position:relative;width:132px;height:132px;border-radius:50%;pointer-events:auto;touch-action:none;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.16),rgba(8,12,26,.58) 70%);
+  border:2px solid rgba(255,255,255,.3);box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.steerPad:before{content:"";position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(255,255,255,.2)}
+.steerArrow{position:absolute;top:50%;transform:translateY(-50%);font-size:15px;color:rgba(255,255,255,.55);pointer-events:none}
+.steerArrow.l{left:13px}.steerArrow.r{right:13px}
+.steerKnob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;
+  background:linear-gradient(160deg,#ffe2a8,#ff9a3c 55%,#d95412);border:2px solid rgba(255,255,255,.65);
+  box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 2px 6px rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:transform .08s ease-out}
+.steerKnob:after{content:"\25C0\25B6";font-size:13px;letter-spacing:-1px;color:#3a1c05;font-weight:bold}
+.steerPad.on .steerKnob{box-shadow:0 0 0 4px rgba(255,170,80,.25),0 6px 16px rgba(0,0,0,.45),inset 0 2px 6px rgba(255,255,255,.4)}
+.pedals{display:flex;flex-direction:column;gap:10px;align-items:flex-end;pointer-events:auto}
+.pedalRow{display:flex;gap:10px;align-items:flex-end}
+.pedal{border-radius:22px;border:1px solid rgba(255,255,255,.35);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:inherit;font-weight:bold;touch-action:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .06s,filter .1s;cursor:pointer}
+.pedal .ic{font-size:18px;line-height:1}
+.pedal .tx{font-size:11px;opacity:.95}
+.pedal.gas{width:94px;height:116px;background:linear-gradient(170deg,rgba(80,220,130,.55),rgba(24,120,64,.78));border-color:rgba(150,255,190,.6)}
+.pedal.brake{width:94px;height:74px;background:linear-gradient(170deg,rgba(255,110,100,.5),rgba(150,30,30,.75));border-color:rgba(255,160,150,.55)}
+.pedal:active,.pedal.down{transform:scale(.94);filter:brightness(1.25)}
+.btnC.nitro{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,220,140,.88),rgba(255,130,20,.82) 55%,rgba(190,70,0,.88));border:2px solid rgba(255,220,160,.8);color:#fff;font-size:11px;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;cursor:pointer;
+  box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 18px rgba(255,150,40,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.btnC.nitro .ic{font-size:22px;line-height:1}
+.btnC.nitro:active,.btnC.nitro.down{transform:scale(.92);filter:brightness(1.3)}
+@media (max-height:540px){.steerPad{width:108px;height:108px}.steerKnob{width:52px;height:52px;margin:-26px 0 0 -26px}.pedal.gas{height:92px;width:82px}.pedal.brake{height:64px;width:82px}.btnC.nitro{width:64px;height:64px}}
+@media (max-width:380px){.controls{padding:0 12px 18px}.steerPad{width:112px;height:112px}.steerKnob{width:54px;height:54px;margin:-27px 0 0 -27px}.pedal.gas{width:80px;height:104px}.pedal.brake{width:78px;height:68px}.btnC.nitro{width:66px;height:66px}.pedalRow{gap:8px}.pedals{gap:8px}}
 </style></head><body>
 <canvas id="canvas"></canvas>
 
@@ -150,7 +174,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:
     <h2>درباره</h2>
     <p class="sub">بازی رانندگی سه‌بعدی فارسی: جادهٔ کوهستانی، ۱۶ مرحله، ترافیک متنوع با کامیون و آمبولانس، گاراژ و رکورد.</p>
     <p class="sub">مدل پیکان: m.zare1367 (CC-BY 4.0) · درخت: island_tree_02 از Poly Haven (CC0)</p>
-    <p class="sub">فرمان: دکمه‌های روی صفحه یا کلیدهای جهتنما / WASD · نیترو: N یا Shift</p>
+    <p class="sub">فرمان: پد لمسی (چپ و راست بکش) یا کلیدهای جهتنما / WASD · گاز و ترمز و نیترو روی صفحه یا کلیدها · توقف: Space</p>
     <button class="btn" id="btnBackAbout">بازگشت</button>
   </div>
 </div>
@@ -178,9 +202,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:
 </div>
 
 <div class="controls" id="ctrls">
-  <div class="col"><div class="btnC" id="left">◀</div><div class="btnC" id="right">▶</div></div>
-  <div class="col" style="justify-content:flex-end"><div class="btnC nitro" id="nitro">N</div></div>
-  <div class="col"><div class="btnC" id="gas">▲</div><div class="btnC" id="brake">▼</div></div>
+  <div id="steerPad" class="steerPad"><span class="steerArrow l">◀</span><span class="steerArrow r">▶</span><div id="steerKnob" class="steerKnob"></div></div>
+  <div class="pedals">
+    <div class="btnC nitro" id="nitro"><span class="ic">🔥</span><span>نیترو</span></div>
+    <div class="pedalRow">
+      <div class="pedal brake" id="brake"><span class="ic">▼</span><span class="tx">ترمز</span></div>
+      <div class="pedal gas" id="gas"><span class="ic">▲</span><span class="tx">گاز</span></div>
+    </div>
+  </div>
 </div>
 <script>
 
@@ -3916,7 +3945,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
   var camMode = 0, wheelAngle = 0;
   var btnCam = document.createElement('button');
   btnCam.id = 'btnCam';
-  btnCam.style.cssText = 'position:fixed;left:14px;bottom:74px;z-index:16;height:46px;padding:0 14px;border-radius:23px;' +
+  btnCam.style.cssText = 'position:fixed;left:12px;top:158px;z-index:16;height:44px;padding:0 12px;border-radius:22px;' +
     'border:1px solid rgba(255,255,255,.4);background:rgba(10,14,26,.6);color:#fff;font:bold 13px Tahoma;' +
     'display:none;align-items:center;gap:6px;direction:rtl;white-space:nowrap';
   btnCam.textContent = '📷 پشت ماشین';
@@ -4463,24 +4492,27 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     var mat = new T.MeshStandardMaterial({ color: 0x555b60, metalness: 0.5, roughness: 0.6 });
     var pole = new T.Mesh(new T.CylinderGeometry(0.11, 0.15, 8.5, 8), mat);
     pole.position.y = 4.25; g.add(pole);
-    var arm = new T.Mesh(new T.BoxGeometry(2.2, 0.14, 0.14), mat);
-    arm.position.set(-1.0, 8.4, 0); g.add(arm);
+    var arm = new T.Mesh(new T.BoxGeometry(4.0, 0.14, 0.14), mat);
+    arm.position.set(1.9, 8.4, 0); g.add(arm);
     var head = new T.Mesh(new T.BoxGeometry(1.1, 0.18, 0.5), lampHeadMat);
-    head.position.set(-2.0, 8.3, 0); g.add(head);
+    head.position.set(3.9, 8.3, 0); g.add(head);
     var gl = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xffcc77, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
-    gl.position.set(-2.0, 8.15, 0); gl.scale.set(7, 7, 1);
+    gl.position.set(3.9, 8.15, 0); gl.scale.set(7, 7, 1);
     g.add(gl);
     lampGlows.push(gl);
     return g;
   }
   var lampList = [];
+  var poleColliders = [];
+  var LAMP_OFF = ROAD_HALF + SHOULDER + 3.4;
   for (var lz = Z_START + 40; lz < Z_END; lz += 55) {
     var lcx = centerX(lz), lang = Math.atan(centerDX(lz));
     var lp = lampPost();
-    lp.position.set(lcx - (ROAD_HALF + SHOULDER + 1.2), centerY(lz), lz);
+    lp.position.set(lcx - LAMP_OFF, centerY(lz), lz);
     lp.rotation.y = lang;
     scene.add(lp);
     lampList.push({ g: lp, z: lz });
+    poleColliders.push({ x: lcx - LAMP_OFF, z: lz });
   }
 
   // ---------- درخت‌های واقعی (مدل دانلودی) در چند تکه برای سرعت ----------
@@ -4536,6 +4568,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
   })();
 
   var forestChunks = [];
+  var treeColliders = {};
   (function buildForest() {
     if (treeParts.length !== 2) return;
     var seed = 9871;
@@ -4558,6 +4591,8 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
           var x = cx + nx * d + (frnd() - 0.5) * 4, z = tz + nz * d + frnd() * 10;
           var y = terrainH(x, z);
           chunks[ck].push([x, y - 0.12, z, it[1], frnd() * 6.28]);
+          if (!treeColliders[ck]) treeColliders[ck] = [];
+          treeColliders[ck].push({ x: x, z: z, r: 0.32 + 0.22 * it[1] });
         });
       });
     }
@@ -4985,22 +5020,25 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
   });
 
   function spawnTraffic(v, aheadMin, aheadMax, forceDir) {
-    var cx = car.position.x;
-    for (var tries = 0; tries < 8; tries++) {
-      var z = car.position.z + aheadMin + Math.random() * (aheadMax - aheadMin);
-      var dir = forceDir || (Math.random() < 0.42 ? -1 : 1);
-      var lane = dir > 0 ? -3.35 : 3.35;
-      var ok = true;
-      for (var i = 0; i < traffic.length; i++) {
-        var o = traffic[i];
-        if (o !== v && o.g.visible && Math.abs(o.z - z) < 24) { ok = false; break; }
+    var cz = car.position.z;
+    for (var pass = 0; pass < 2; pass++) {
+      var gap = pass === 0 ? 24 : 12;
+      for (var tries = 0; tries < 14; tries++) {
+        var z = cz + aheadMin + Math.random() * (aheadMax - aheadMin);
+        var dir = forceDir || (Math.random() < 0.42 ? -1 : 1);
+        var lane = dir > 0 ? -3.35 : 3.35;
+        var ok = true;
+        for (var i = 0; i < traffic.length; i++) {
+          var o = traffic[i];
+          if (o !== v && o.g.visible && Math.abs(o.z - z) < gap) { ok = false; break; }
+        }
+        if (!ok) continue;
+        v.z = z; v.dir = dir; v.lane = lane;
+        v.speed = dir > 0 ? (v.kind === 'truck' ? 8 + Math.random() * 4 : 10 + Math.random() * 8) : (v.kind === 'truck' || v.kind === 'bus' ? 11 + Math.random() * 5 : 15 + Math.random() * 10);
+        v.noHit = 0;
+        v.g.visible = true;
+        return true;
       }
-      if (!ok) continue;
-      v.z = z; v.dir = dir; v.lane = lane;
-      v.speed = dir > 0 ? (v.kind === 'truck' ? 8 + Math.random() * 4 : 10 + Math.random() * 8) : (v.kind === 'truck' || v.kind === 'bus' ? 11 + Math.random() * 5 : 15 + Math.random() * 10);
-      v.noHit = 0;
-      v.g.visible = true;
-      return true;
     }
     return false;
   }
@@ -5010,9 +5048,9 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     for (var i = 0; i < traffic.length; i++) {
       var v = traffic[i];
       if (i < n) {
-        v.g.visible = true;
+        v.g.visible = false;
         // مطمئن شویم آمبولانس و کامیون هم در جاده باشند
-        spawnTraffic(v, 115 + i * 20, 360, null);
+        if (!spawnTraffic(v, 115 + i * 20, 360, null)) v.g.visible = false;
       } else {
         v.g.visible = false;
       }
@@ -5028,7 +5066,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
       if (!v.g.visible) continue;
       v.z += v.dir * v.speed * dt;
       if (v.noHit > 0) v.noHit -= dt;
-      if (v.z < cz - 75 || v.z > cz + 330) { spawnTraffic(v, 110, 320, null); }
+      if (v.z < cz - 75 || v.z > cz + 330) { if (!spawnTraffic(v, 110, 320, null)) v.g.visible = false; }
       var x = centerX(v.z) + v.lane;
       var y = centerY(v.z);
       v.g.position.set(x, y, v.z);
@@ -5125,7 +5163,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
 
   var keys = { gas: 0, brake: 0, left: 0, right: 0, nitro: 0 };
   var state = {
-    screen: 'menu', stage: -1, speed: 0, heading: 0, nitro: 100,
+    screen: 'menu', stage: -1, speed: 0, heading: 0, nitro: 100, steer: 0,
     offTime: 0, off: false, sens: 1, startZ: 0, timeLeft: 0, elapsed: 0,
     penalty: 0, crashT: 0, shakeT: 0, camMenu: 0, finished: false
   };
@@ -5142,8 +5180,8 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
   function bindel(id, key) {
     var el = $(id);
     if (!el) return;
-    var on = function (e) { if (e.cancelable) e.preventDefault(); keys[key] = 1; };
-    var off = function (e) { if (e.cancelable) e.preventDefault(); keys[key] = 0; };
+    var on = function (e) { if (e.cancelable) e.preventDefault(); keys[key] = 1; el.classList.add('down'); };
+    var off = function (e) { if (e.cancelable) e.preventDefault(); keys[key] = 0; el.classList.remove('down'); };
     el.addEventListener('touchstart', on, { passive: false });
     el.addEventListener('touchend', off, { passive: false });
     el.addEventListener('touchcancel', off, { passive: false });
@@ -5151,12 +5189,60 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     el.addEventListener('mouseup', off);
     el.addEventListener('mouseleave', off);
   }
-  bindel('gas', 'gas'); bindel('brake', 'brake');
-  bindel('left', 'left'); bindel('right', 'right'); bindel('nitro', 'nitro');
+  bindel('gas', 'gas'); bindel('brake', 'brake'); bindel('nitro', 'nitro');
+
+  // پد فرمان لمسی: کشیدن افقی = فرمان آنالوگ
+  var padSteer = 0, padActive = false, padId = null;
+  var steerPadEl = $('steerPad'), steerKnobEl = $('steerKnob');
+  function setPadFromPoint(pt) {
+    if (!steerPadEl) return;
+    var r = steerPadEl.getBoundingClientRect();
+    var cx = r.left + r.width / 2;
+    var maxR = r.width * 0.3;
+    padSteer = clamp((pt.clientX - cx) / maxR, -1, 1);
+    padActive = true;
+    steerPadEl.classList.add('on');
+    if (steerKnobEl) steerKnobEl.style.transform = 'translateX(' + (padSteer * r.width * 0.2).toFixed(1) + 'px)';
+  }
+  function endPad() {
+    padActive = false; padSteer = 0; padId = null;
+    if (steerPadEl) steerPadEl.classList.remove('on');
+    if (steerKnobEl) steerKnobEl.style.transform = 'translateX(0px)';
+  }
+  function findTouch(e) {
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === padId) return e.changedTouches[i];
+    }
+    return null;
+  }
+  if (steerPadEl) {
+    steerPadEl.addEventListener('touchstart', function (e) {
+      if (e.cancelable) e.preventDefault();
+      padId = e.changedTouches[0].identifier;
+      setPadFromPoint(e.changedTouches[0]);
+    }, { passive: false });
+    steerPadEl.addEventListener('touchmove', function (e) {
+      if (e.cancelable) e.preventDefault();
+      var t = findTouch(e);
+      if (t) setPadFromPoint(t);
+    }, { passive: false });
+    steerPadEl.addEventListener('touchend', function (e) {
+      if (e.cancelable) e.preventDefault();
+      if (findTouch(e) || e.touches.length === 0) endPad();
+    }, { passive: false });
+    steerPadEl.addEventListener('touchcancel', function (e) {
+      if (e.cancelable) e.preventDefault();
+      endPad();
+    }, { passive: false });
+    steerPadEl.addEventListener('mousedown', function (e) { e.preventDefault(); padId = 'm'; setPadFromPoint(e); });
+    window.addEventListener('mousemove', function (e) { if (padActive && padId === 'm') setPadFromPoint(e); });
+    window.addEventListener('mouseup', function () { if (padActive && padId === 'm') endPad(); });
+  }
 
   window.addEventListener('keydown', function (e) {
+    if (state.screen === 'play' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) >= 0) e.preventDefault();
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.gas = 1;
-    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.brake = 1;
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' || e.key === ' ') keys.brake = 1;
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = 1;
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = 1;
     if (e.key === 'Shift' || e.key === 'n' || e.key === 'N') keys.nitro = 1;
@@ -5164,7 +5250,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
   });
   window.addEventListener('keyup', function (e) {
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.gas = 0;
-    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.brake = 0;
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' || e.key === ' ') keys.brake = 0;
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = 0;
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = 0;
     if (e.key === 'Shift' || e.key === 'n' || e.key === 'N') keys.nitro = 0;
@@ -5301,6 +5387,82 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     }
   }
 
+  // ---------- برخورد فیزیکی با گاردریل، درخت، تیر برق و ماشین‌ها ----------
+  var WALL_OFF = ROAD_HALF + SHOULDER + 0.4;
+  var RAIL_LIMIT = WALL_OFF - 0.95;
+  var CAR_R = 1.35;
+  var lastCrashSfx = 0;
+  function crashFx() {
+    var now = performance.now();
+    if (now - lastCrashSfx > 220) { lastCrashSfx = now; playCrash(); }
+    state.crashT = 0.5; state.shakeT = 0.55;
+  }
+  function bounceNormal(nx, nz, push, rest) {
+    car.position.x += nx * push;
+    car.position.z += nz * push;
+    var vx = Math.sin(state.heading) * state.speed;
+    var vz = Math.cos(state.heading) * state.speed;
+    var vn = vx * nx + vz * nz;
+    if (vn < 0) { vx -= (1 + rest) * vn * nx; vz -= (1 + rest) * vn * nz; }
+    var sp2 = Math.sqrt(vx * vx + vz * vz);
+    if (sp2 > 0.2) state.heading = Math.atan2(vx, vz);
+    state.speed = sp2 * 0.82;
+  }
+  function hitGuardrail() {
+    var z = car.position.z, dx = centerDX(z), inv = 1 / Math.sqrt(1 + dx * dx);
+    var cx = centerX(z);
+    var d = (car.position.x - cx) * inv;
+    if (Math.abs(d) <= RAIL_LIMIT) return false;
+    var side = d > 0 ? 1 : -1;
+    car.position.x = cx + side * RAIL_LIMIT / inv;
+    var nx = -side * inv, nz = side * dx * inv;
+    bounceNormal(nx, nz, 0, 0.4);
+    var roadFwd = roadYaw(z);
+    if (Math.cos(state.heading - roadFwd) < -0.2) { state.heading = roadFwd; state.speed *= 0.5; }
+    crashFx();
+    return true;
+  }
+  function hitStatics() {
+    var cz = car.position.z, cx = car.position.x;
+    var hit = false;
+    for (var i = 0; i < poleColliders.length; i++) {
+      var p = poleColliders[i];
+      var dz = cz - p.z;
+      if (dz > 9 || dz < -9) continue;
+      var ddx = cx - p.x;
+      var rr = CAR_R + 0.42;
+      var dist = Math.sqrt(ddx * ddx + dz * dz);
+      if (dist < rr && dist > 0.001) {
+        bounceNormal(ddx / dist, dz / dist, rr - dist, 0.35);
+        crashFx();
+        hit = true; break;
+      }
+    }
+    // درخت‌ها: فقط وقتی ماشین واقعاً از خط گاردریل گذشته باشد
+    var dxg = centerDX(cz), invg = 1 / Math.sqrt(1 + dxg * dxg);
+    if (Math.abs((cx - centerX(cz)) * invg) > WALL_OFF + 0.2) {
+      var ck = Math.floor(cz / 160);
+      for (var k = ck - 1; k <= ck + 1 && !hit; k++) {
+        var list = treeColliders[k];
+        if (!list) continue;
+        for (var ti = 0; ti < list.length; ti++) {
+          var t = list[ti];
+          var tdz = cz - t.z;
+          if (tdz > 9 || tdz < -9) continue;
+          var tdx = cx - t.x;
+          var trr = CAR_R + t.r;
+          var td = Math.sqrt(tdx * tdx + tdz * tdz);
+          if (td < trr && td > 0.001) {
+            bounceNormal(tdx / td, tdz / td, trr - td, 0.3);
+            crashFx();
+            hit = true; break;
+          }
+        }
+      }
+    }
+    return hit;
+  }
+
   // ---------- جریان بازی ----------
   var LANE_R = -3.35;
 
@@ -5308,9 +5470,10 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     car.position.set(centerX(0) + LANE_R, centerY(0), 0);
     state.heading = roadYaw(0);
     car.rotation.set(0, state.heading, 0);
-    state.speed = 0; state.nitro = 100; state.offTime = 0; state.off = false;
+    state.speed = 0; state.nitro = 100; state.offTime = 0; state.off = false; state.steer = 0;
     state.crashT = 0; state.shakeT = 0;
     state.startZ = 0;
+    endPad();
   }
   function resetCameraBehind() {
     var dirX = Math.sin(state.heading), dirZ = Math.cos(state.heading);
@@ -5637,7 +5800,9 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
 
   function update(dt) {
     var s = state;
-    var steer = (keys.left ? -1 : 0) + (keys.right ? 1 : 0);
+    var targetSteer = padActive ? padSteer : ((keys.left ? -1 : 0) + (keys.right ? 1 : 0));
+    s.steer += (targetSteer - s.steer) * Math.min(1, 12 * dt);
+    var steer = Math.abs(s.steer) < 0.03 ? 0 : s.steer;
     var usingNitro = keys.nitro && s.nitro > 3;
 
     if (keys.gas) s.speed += (usingNitro ? 21 : 10.5) * dt;
@@ -5650,7 +5815,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     if (usingNitro) s.nitro = Math.max(0, s.nitro - 24 * dt);
     else s.nitro = Math.min(100, s.nitro + 9 * dt);
 
-    var turnRate = 1.95 * s.sens * (0.35 + Math.min(1, s.speed / 24));
+    var turnRate = 2.05 * s.sens * (0.32 + Math.min(1, s.speed / 23)) * (1 - 0.35 * Math.min(1, Math.max(0, s.speed - 30) / 26));
     s.heading -= steer * turnRate * dt;
 
     var dirX = Math.sin(s.heading), dirZ = Math.cos(s.heading);
@@ -5673,7 +5838,12 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     car.rotation.y = s.heading;
     car.rotation.x = -Math.atan(centerDY(car.position.z) * dirZ);
 
-    // فاصله از مرکز جاده
+    // برخورد با تیر چراغ و درخت‌ها، سپس گاردریل: برگشتن به داخل جاده
+    hitStatics();
+    hitGuardrail();
+    car.rotation.y = s.heading;
+
+    // فاصله از مرکز جاده (اگر از گاردریل رد شد، محدودیت خروج)
     var offset = car.position.x - centerX(car.position.z);
     var dist = Math.abs(offset);
     s.off = dist > offRoadLimit;
@@ -5701,12 +5871,22 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     for (var vi = 0; vi < traffic.length; vi++) {
       var v = traffic[vi];
       if (!v.g.visible || v.noHit > 0) continue;
-      if (Math.abs(v.z - car.position.z) < v.len * 0.5 + 2.0 && Math.abs((centerX(v.z) + v.lane) - car.position.x) < v.wid * 0.5 + 0.9) {
-        v.noHit = 1.4;
-        s.speed *= 0.25;
-        s.crashT = 0.5; s.shakeT = 0.5;
-        car.position.x += ((car.position.x - (centerX(v.z) + v.lane)) >= 0 ? 1 : -1) * 1.1;
-        playCrash();
+      var vx0 = centerX(v.z) + v.lane, vz0 = v.z;
+      var rdx = car.position.x - vx0, rdz = car.position.z - vz0;
+      var ehx = v.wid * 0.5 + 1.0, ehz = v.len * 0.5 + 2.1;
+      if (Math.abs(rdx) < ehx && Math.abs(rdz) < ehz) {
+        v.noHit = 1.2;
+        var px = ehx - Math.abs(rdx), pz = ehz - Math.abs(rdz);
+        if (px < pz) {
+          bounceNormal(rdx >= 0 ? 1 : -1, 0, px, 0.45);
+          s.speed *= 0.55;
+        } else {
+          car.position.z += (rdz >= 0 ? 1 : -1) * pz;
+          s.speed *= 0.25;
+          s.heading += (rdx >= 0 ? 1 : -1) * 0.04;
+        }
+        v.speed *= 0.8;
+        crashFx();
         if (s.stage >= 0) {
           s.timeLeft -= 2.5; s.penalty += 2.5;
           flashPen('تصادف! ۲٫۵ ثانیه جریمه');
@@ -5715,6 +5895,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
         }
       }
     }
+    car.rotation.y = s.heading;
 
     // چرخ‌ها
     for (var wi = 0; wi < wheels.length; wi++) {
