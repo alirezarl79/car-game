@@ -3857,9 +3857,9 @@ void main() {
   }
 
   var asphaltMap = noiseTexture(256, function (c, x) {
-    x.fillStyle = '#2f2f31'; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = '#1b1b1e'; x.fillRect(0, 0, 256, 256);
     for (var i = 0; i < 14000; i++) {
-      var v = 38 + Math.random() * 55;
+      var v = 26 + Math.random() * 44;
       x.fillStyle = 'rgba(' + v + ',' + v + ',' + (v + 3) + ',0.9)';
       x.fillRect(Math.random() * 256, Math.random() * 256, 1.7, 1.7);
     }
@@ -3926,7 +3926,7 @@ void main() {
       pos.push(cx - nx * halfWidth, y, z - nz * halfWidth);
       pos.push(cx + nx * halfWidth, y, z + nz * halfWidth);
       uv.push(0, z / uvScaleV);
-      uv.push(1, z / uvScaleV);
+      uv.push(3, z / uvScaleV);
       n++;
     }
     for (var i = 0; i < n - 1; i++) {
@@ -3953,16 +3953,16 @@ void main() {
     normalMap: asphaltNormal,
     
     roughnessMap: asphaltRough,
-    roughness: 0.62,
-    metalness: 0.42,
-    clearcoat: 0.65,
-    clearcoatRoughness: 0.22,
-    envMapIntensity: 1.5,
+    roughness: 0.8,
+    metalness: 0.12,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.3,
+    envMapIntensity: 0.85,
     side: T.DoubleSide
   });
-  buildRibbon(ROAD_HALF, 0.03, roadMat, 8);
+  buildRibbon(ROAD_HALF, 0.04, roadMat, 3.2);
 
-  var dashMat = new T.MeshStandardMaterial({ color: 0xf7f7ee, roughness: 0.55, emissive: 0x222018, emissiveIntensity: 0.25 });
+  var dashMat = new T.MeshStandardMaterial({ color: 0xf7f7ee, roughness: 0.55, emissive: 0x555544, emissiveIntensity: 0.5 });
   (function () {
     var pos = [], idx = [], n = 0;
     var dashLen = 4.5, gap = 7.5, halfW = 0.2;
@@ -4087,7 +4087,7 @@ void main() {
     var mr = 620 + rnd() * 320;
     var mt = new T.Mesh(
       new T.ConeGeometry(60 + rnd() * 70, 110 + rnd() * 120, 7),
-      new T.MeshStandardMaterial({ color: 0x5a4a63, roughness: 1, metalness: 0 })
+      new T.MeshStandardMaterial({ color: 0x3b3550, roughness: 1, metalness: 0 })
     );
     mt.position.set(Math.cos(ma) * mr, 40, 500 + Math.sin(ma) * mr);
     scene.add(mt);
