@@ -23,7 +23,7 @@ def unpack(name, file_id):
 
 
 # ---------- شل (HTML/CSS) ----------
-SHELL_ID = os.environ.get("SHELL_ID", "1d1XPtetUG0LaNEYudM4WlKiihpWWUvnH")
+SHELL_ID = os.environ.get("SHELL_ID", "1CVm16QxXVMqCp-CSKV4z2t6k8QQ30Lfj")
 if os.path.exists("shell.html") or os.path.exists("shell.html.b64"):
     shell = unpack("shell.html", SHELL_ID)
 else:
@@ -45,7 +45,7 @@ DATA_ID = os.environ.get("DATA_ID", "1VxCmeuf2D2-0h6G9xkyC_GZ7S9k8fAiZ")
 data = unpack("game_data.js", DATA_ID)
 
 # ---------- کد بازی ----------
-GAME_ID = os.environ.get("GAME_ID", "1SkP_OeNndKQbymxRoKVnaa4pLXf01Wy1")
+GAME_ID = os.environ.get("GAME_ID", "1BxSrFam6uG6m4rm5sAlf5HXEn7HbltiK")
 if os.path.exists("game_v3.js") or os.path.exists("game_v3.js.b64"):
     game = unpack("game_v3.js", GAME_ID)
 else:
