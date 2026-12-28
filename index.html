@@ -91,15 +91,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:
   box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .06s,filter .1s;cursor:pointer}
 .pedal .ic{font-size:18px;line-height:1}
 .pedal .tx{font-size:11px;opacity:.95}
-.pedal.gas{width:94px;height:116px;background:linear-gradient(170deg,rgba(80,220,130,.55),rgba(24,120,64,.78));border-color:rgba(150,255,190,.6)}
+.pedal.gas{width:104px;height:168px;position:relative;overflow:hidden;background:linear-gradient(170deg,rgba(80,220,130,.5),rgba(24,120,64,.8));border-color:rgba(150,255,190,.6);transition:transform .06s,background .12s,box-shadow .12s,filter .1s}
+.pedal.gas .nitroZone{position:absolute;top:0;left:0;right:0;height:40%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;font-weight:bold;color:#ffe2b0;background:linear-gradient(180deg,rgba(255,120,20,.42),rgba(255,120,20,0));border-bottom:1px dashed rgba(255,225,170,.4);text-shadow:0 1px 3px rgba(0,0,0,.65);pointer-events:none}
+.pedal.gas .nitroZone .ic{font-size:16px;line-height:1}
+.pedal.gas .gasZone{position:absolute;bottom:0;left:0;right:0;height:60%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.pedal.gas .knob{position:absolute;left:50%;bottom:8px;width:58px;height:46px;margin-left:-29px;border-radius:15px;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.55);box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5);pointer-events:none;transition:bottom .05s linear}
+.pedal.gas.down{transform:scale(.96);filter:brightness(1.18)}
+.pedal.gas.nitroOn{transform:scale(1.02);background:linear-gradient(170deg,rgba(255,196,90,.9),rgba(255,110,20,.94));border-color:rgba(255,238,190,.95);box-shadow:0 0 30px rgba(255,150,40,.8),0 8px 22px rgba(0,0,0,.45)}
+.pedal.gas.nitroOn .nitroZone{color:#fff;background:linear-gradient(180deg,rgba(255,190,60,.8),rgba(255,130,20,.15))}
 .pedal.brake{width:94px;height:74px;background:linear-gradient(170deg,rgba(255,110,100,.5),rgba(150,30,30,.75));border-color:rgba(255,160,150,.55)}
-.pedal:active,.pedal.down{transform:scale(.94);filter:brightness(1.25)}
-.btnC.nitro{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,220,140,.88),rgba(255,130,20,.82) 55%,rgba(190,70,0,.88));border:2px solid rgba(255,220,160,.8);color:#fff;font-size:11px;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;cursor:pointer;
-  box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 18px rgba(255,150,40,.35),inset 0 1px 0 rgba(255,255,255,.35)}
-.btnC.nitro .ic{font-size:22px;line-height:1}
-.btnC.nitro:active,.btnC.nitro.down{transform:scale(.92);filter:brightness(1.3)}
-@media (max-height:540px){.steerPad{width:108px;height:108px}.steerKnob{width:52px;height:52px;margin:-26px 0 0 -26px}.pedal.gas{height:92px;width:82px}.pedal.brake{height:64px;width:82px}.btnC.nitro{width:64px;height:64px}}
-@media (max-width:380px){.controls{padding:0 12px 18px}.steerPad{width:112px;height:112px}.steerKnob{width:54px;height:54px;margin:-27px 0 0 -27px}.pedal.gas{width:80px;height:104px}.pedal.brake{width:78px;height:68px}.btnC.nitro{width:66px;height:66px}.pedalRow{gap:8px}.pedals{gap:8px}}
+.pedal.brake:active,.pedal.brake.down{transform:scale(.94);filter:brightness(1.25)}
+@media (max-height:540px){.steerPad{width:108px;height:108px}.steerKnob{width:52px;height:52px;margin:-26px 0 0 -26px}.pedal.gas{height:136px;width:90px}.pedal.brake{height:64px;width:82px}}
+@media (max-width:380px){.controls{padding:0 12px 18px}.steerPad{width:112px;height:112px}.steerKnob{width:54px;height:54px;margin:-27px 0 0 -27px}.pedal.gas{width:92px;height:150px}.pedal.brake{width:78px;height:68px}.pedalRow{gap:8px}.pedals{gap:8px}}
 </style></head><body>
 <canvas id="canvas"></canvas>
 
@@ -112,6 +115,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:
   <div id="hudStats">
     <div class="stat"><span class="lbl">سرعت</span><span class="val"><b id="spd">0</b> کم/س</span></div>
     <div class="stat"><span class="lbl">نیترو</span><span class="val"><b id="nit">100</b>٪</span></div>
+    <div class="stat"><span class="lbl">دنده</span><span class="val"><b id="gear">۱</b></span></div>
     <div class="stat"><span class="lbl" id="distLbl">مانده</span><span class="val"><b id="dist">0</b> م</span></div>
   </div>
   <div id="hudPen"></div>
@@ -174,7 +178,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:
     <h2>درباره</h2>
     <p class="sub">بازی رانندگی سه‌بعدی فارسی: جادهٔ کوهستانی، ۱۶ مرحله، ترافیک متنوع با کامیون و آمبولانس، گاراژ و رکورد.</p>
     <p class="sub">مدل پیکان: m.zare1367 (CC-BY 4.0) · درخت: island_tree_02 از Poly Haven (CC0)</p>
-    <p class="sub">فرمان: پد لمسی (چپ و راست بکش) یا کلیدهای جهتنما / WASD · گاز و ترمز و نیترو روی صفحه یا کلیدها · توقف: Space</p>
+    <p class="sub">فرمان: پد لمسی (چپ و راست بکش) یا کلیدهای جهتنما / WASD · گاز را نگه دار، برای نیترو انگشت را روی گاز به بالا بکش · ترمز روی صفحه یا کلید پایین · توقف: Space</p>
     <button class="btn" id="btnBackAbout">بازگشت</button>
   </div>
 </div>
@@ -204,10 +208,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:
 <div class="controls" id="ctrls">
   <div id="steerPad" class="steerPad"><span class="steerArrow l">◀</span><span class="steerArrow r">▶</span><div id="steerKnob" class="steerKnob"></div></div>
   <div class="pedals">
-    <div class="btnC nitro" id="nitro"><span class="ic">🔥</span><span>نیترو</span></div>
     <div class="pedalRow">
       <div class="pedal brake" id="brake"><span class="ic">▼</span><span class="tx">ترمز</span></div>
-      <div class="pedal gas" id="gas"><span class="ic">▲</span><span class="tx">گاز</span></div>
+      <div class="pedal gas" id="gas">
+        <div class="nitroZone"><span class="ic">🔥</span><span>نیترو</span></div>
+        <div class="gasZone"><span class="ic">▲</span><span class="tx">گاز</span></div>
+        <div class="knob" id="gasKnob"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -3934,7 +3941,7 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
 
   var cv = $('canvas');
   var hud = $('hud'), ctrls = $('ctrls');
-  var spdEl = $('spd'), nitEl = $('nit'), distEl = $('dist');
+  var spdEl = $('spd'), nitEl = $('nit'), distEl = $('dist'), gearEl = $('gear');
   var hStage = $('hStage'), hTime = $('hTime'), hProg = $('hProg'), hudPen = $('hudPen');
 
   // بنر اخطار
@@ -5343,7 +5350,60 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
     el.addEventListener('mouseup', off);
     el.addEventListener('mouseleave', off);
   }
-  bindel('gas', 'gas'); bindel('brake', 'brake'); bindel('nitro', 'nitro');
+  bindel('brake', 'brake');
+
+  // گاز و نیترو یکپارچه: فشار روی پد = گاز، کشیدن انگشت به بالای پد = نیترو
+  var gasEl = $('gas'), gasKnobEl = $('gasKnob');
+  var gasTouchId = null, gasMouse = false;
+  function gasKnobTo(p) {
+    var h = gasEl.getBoundingClientRect().height || 168;
+    if (gasKnobEl) gasKnobEl.style.bottom = (8 + p * h * 0.44).toFixed(1) + 'px';
+  }
+  function gasOn(y) {
+    keys.gas = 1; keys.nitro = 0;
+    gasEl._sy = y;
+    gasEl.classList.add('down'); gasEl.classList.remove('nitroOn');
+    gasKnobTo(0.18);
+  }
+  function gasMove(y) {
+    if (!keys.gas) return;
+    var h = gasEl.getBoundingClientRect().height || 168;
+    var up = Math.max(0, gasEl._sy - y);
+    var T = Math.max(24, h * 0.3);
+    var p = Math.min(1, up / T);
+    keys.nitro = p >= 1 ? 1 : 0;
+    gasEl.classList.toggle('nitroOn', !!keys.nitro);
+    gasKnobTo(0.18 + p * 0.82);
+  }
+  function gasOff() {
+    gasTouchId = null; gasMouse = false;
+    keys.gas = 0; keys.nitro = 0;
+    gasEl.classList.remove('down'); gasEl.classList.remove('nitroOn');
+    gasKnobTo(0);
+  }
+  gasEl.addEventListener('touchstart', function (e) {
+    if (e.cancelable) e.preventDefault();
+    gasTouchId = e.changedTouches[0].identifier;
+    gasOn(e.changedTouches[0].clientY);
+  }, { passive: false });
+  gasEl.addEventListener('touchmove', function (e) {
+    if (e.cancelable) e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === gasTouchId) { gasMove(e.changedTouches[i].clientY); break; }
+    }
+  }, { passive: false });
+  function gasTouchEnd(e) {
+    if (e.cancelable) e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === gasTouchId) { gasOff(); break; }
+    }
+    if (e.touches.length === 0) gasOff();
+  }
+  gasEl.addEventListener('touchend', gasTouchEnd, { passive: false });
+  gasEl.addEventListener('touchcancel', gasTouchEnd, { passive: false });
+  gasEl.addEventListener('mousedown', function (e) { e.preventDefault(); gasMouse = true; gasOn(e.clientY); });
+  window.addEventListener('mousemove', function (e) { if (gasMouse) gasMove(e.clientY); });
+  window.addEventListener('mouseup', function () { if (gasMouse) gasOff(); });
 
   // پد فرمان لمسی: کشیدن افقی = فرمان آنالوگ
   var padSteer = 0, padActive = false, padId = null;
@@ -5443,20 +5503,27 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
       master.connect(actx.destination);
       noiseBuf = makeNoiseBuffer(actx, 2.2);
 
+      // زنجیرهٔ موتور: نوسان‌سازها ← دیستورشن نرم ← فیلتر ← مستر
       var engGain = actx.createGain(); engGain.gain.value = 0.0;
-      var engFilter = actx.createBiquadFilter(); engFilter.type = 'lowpass'; engFilter.frequency.value = 700; engFilter.Q.value = 1.2;
-      engGain.connect(engFilter); engFilter.connect(master);
+      var engFilter = actx.createBiquadFilter(); engFilter.type = 'lowpass'; engFilter.frequency.value = 500; engFilter.Q.value = 1.0;
+      var shaper = actx.createWaveShaper();
+      var curve = new Float32Array(1024), kk = 2.4;
+      for (var ci = 0; ci < 1024; ci++) { var xx = ci / 1023 * 2 - 1; curve[ci] = Math.tanh(kk * xx) / Math.tanh(kk); }
+      shaper.curve = curve; shaper.oversample = '2x';
+      engGain.connect(shaper); shaper.connect(engFilter); engFilter.connect(master);
       function osc(type, gainVal, detune) {
-        var o = actx.createOscillator(); o.type = type; o.frequency.value = 60; o.detune.value = detune || 0;
+        var o = actx.createOscillator(); o.type = type; o.frequency.value = 36; o.detune.value = detune || 0;
         var g = actx.createGain(); g.gain.value = gainVal;
         o.connect(g); g.connect(engGain); o.start();
         return o;
       }
-      snd.e1 = osc('sawtooth', 0.5, 0);
-      snd.e2 = osc('sawtooth', 0.3, 7);
-      snd.e3 = osc('square', 0.18, -5);
-      snd.e4 = osc('sine', 0.55, 0);
+      snd.e1 = osc('sawtooth', 0.34, 0);
+      snd.e2 = osc('sawtooth', 0.14, 11);
+      snd.e3 = osc('square', 0.07, -7);
+      snd.e4 = osc('sine', 0.62, 0);
+      snd.e5 = osc('triangle', 0.28, 3);
       snd.engGain = engGain; snd.engFilter = engFilter;
+      snd.rpm = 850; snd.gear = 0; snd.shiftT = 0; snd.rpmN = 0;
 
       function loopNoise(type, freq, q) {
         var src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
@@ -5469,11 +5536,9 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
       var wn = loopNoise('highpass', 900, 1); snd.wG = wn.g;
       var rn = loopNoise('bandpass', 420, 0.7); snd.rG = rn.g; snd.rF = rn.f;
       var sq = loopNoise('bandpass', 1900, 6); snd.sqG = sq.g; snd.sqF = sq.f;
-      var brO = actx.createOscillator(); brO.type = 'sine'; brO.frequency.value = 2700;
-      var brG = actx.createGain(); brG.gain.value = 0;
-      brO.connect(brG); brG.connect(master); brO.start();
-      var brN = loopNoise('bandpass', 3200, 4);
-      snd.brO = brO; snd.brG = brG; snd.brNG = brN.g;
+      // ترمز: خش‌خش بم لنت + جیرۀ خفیف لاستیک (فقط ترمز شدید)
+      var brN = loopNoise('bandpass', 460, 1.3); snd.brNG = brN.g; snd.brNF = brN.f;
+      var brS = loopNoise('bandpass', 2300, 11); snd.brSG = brS.g; snd.brSF = brS.f;
       var nt = loopNoise('highpass', 1400, 1); snd.ntG = nt.g;
       var of = loopNoise('lowpass', 160, 1); snd.ofG = of.g;
     } catch (e) { actx = null; }
@@ -5499,43 +5564,95 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
       o.connect(g); g.connect(master); o.start(t + dt); o.stop(t + dt + 0.36);
     });
   }
-  var lastBrake = 0;
+  var GEAR_TOP = [9, 16, 24, 33, 44, 60];
+  var GEAR_CNT = 5, IDLE_RPM = 850, REDLINE_RPM = 6500;
+  function playShift(up) {
+    if (!actx || !noiseBuf) return;
+    var t = actx.currentTime;
+    // تقهٔ تعویض دنده: ضربهٔ کوتاه بم + خش مکانیکی
+    var src = actx.createBufferSource(); src.buffer = noiseBuf;
+    var f = actx.createBiquadFilter(); f.type = up ? 'bandpass' : 'lowpass'; f.frequency.value = up ? 360 : 260; f.Q.value = 1.1;
+    var g = actx.createGain(); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.45, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+    src.connect(f); f.connect(g); g.connect(master); src.start(t); src.stop(t + 0.2);
+    var o = actx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(up ? 105 : 88, t); o.frequency.exponentialRampToValueAtTime(44, t + 0.12);
+    var og = actx.createGain(); og.gain.setValueAtTime(0.0001, t);
+    og.gain.exponentialRampToValueAtTime(0.3, t + 0.01); og.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    o.connect(og); og.connect(master); o.start(t); o.stop(t + 0.17);
+  }
+  var lastBrake = 0, lastBrkKey = 0;
   function updateAudio(dt, speed, nitroOn, braking, steer, off, gas) {
     if (!actx || !snd.e1) return;
+    dt = Math.min(0.05, dt || 0.016);
     var t = actx.currentTime;
     var sr = Math.min(1, speed / 45);
-    var gear = Math.min(4, Math.floor(speed / 11.5));
-    var inGear = (speed - gear * 11.5) / 11.5;
-    var base = 52 + gear * 16 + Math.max(0, inGear) * 62 + (nitroOn ? 18 : 0);
-    var vib = 1 + Math.sin(t * 31) * 0.012;
-    snd.e1.frequency.setTargetAtTime(base * vib, t, 0.05);
-    snd.e2.frequency.setTargetAtTime(base * 0.5 * vib, t, 0.05);
-    snd.e3.frequency.setTargetAtTime(base * 2 * vib, t, 0.05);
-    snd.e4.frequency.setTargetAtTime(base * 0.25, t, 0.05);
-    var load = gas ? 1 : 0.45;
-    snd.engGain.gain.setTargetAtTime((0.16 + sr * 0.26) * load, t, 0.08);
-    snd.engFilter.frequency.setTargetAtTime(380 + sr * 1500 + (gas ? 500 : 0), t, 0.08);
-    snd.exG.gain.setTargetAtTime((0.05 + sr * 0.16) * load, t, 0.1);
-    snd.exF.frequency.setTargetAtTime(110 + base * 1.1, t, 0.08);
-    snd.wG.gain.setTargetAtTime(sr * sr * 0.22, t, 0.15);
-    snd.rG.gain.setTargetAtTime(off ? 0 : Math.min(0.2, sr * 0.22), t, 0.12);
-    snd.rF.frequency.setTargetAtTime(off ? 200 : 380 + sr * 420, t, 0.15);
-    var sqAmt = (Math.abs(steer) > 0 && speed > 16) ? Math.min(0.26, (speed - 16) / 40 * Math.abs(steer)) : 0;
+
+    // ---------- دنده و دور موتور ----------
+    var g = snd.gear;
+    if (snd.shiftT > 0) snd.shiftT -= dt;
+    if (snd.shiftT <= 0) {
+      if (g < GEAR_CNT - 1 && speed > GEAR_TOP[g] * 0.93) { snd.gear = g + 1; snd.shiftT = 0.36; playShift(true); }
+      else if (g > 0 && speed < GEAR_TOP[g - 1] * 0.64) { snd.gear = g - 1; snd.shiftT = 0.26; playShift(false); }
+      g = snd.gear;
+    }
+    var top = GEAR_TOP[g], lo = g === 0 ? 0 : GEAR_TOP[g - 1] * 0.58;
+    var frac = clamp((speed - lo) / Math.max(1, top - lo), 0, 1.08);
+    var target = IDLE_RPM + frac * (REDLINE_RPM - IDLE_RPM);
+    if (gas && snd.shiftT <= 0) target = Math.max(target, 1000 + Math.min(1, speed / 7) * 1100);
+    if (nitroOn) target = Math.min(REDLINE_RPM + 350, target + 550);
+    if (snd.shiftT > 0) target *= 0.62;
+    var k = snd.shiftT > 0 ? 11 : (gas ? 5.2 : 3.0);
+    snd.rpm += (target - snd.rpm) * Math.min(1, k * dt);
+    var rpm = snd.rpm, rn = Math.min(1, (rpm - IDLE_RPM) / (REDLINE_RPM - IDLE_RPM));
+    snd.rpmN = rn;
+    var fire = rpm / 30; // فرکانس انفجار سیلندرها
+    var vib = 1 + Math.sin(t * 23) * 0.007 + rn * Math.sin(t * 57) * 0.004;
+    snd.e1.frequency.setTargetAtTime(fire * vib, t, 0.035);
+    snd.e2.frequency.setTargetAtTime(fire * 2 * vib, t, 0.035);
+    snd.e3.frequency.setTargetAtTime(fire * 0.5, t, 0.035);
+    snd.e4.frequency.setTargetAtTime(fire * 0.5 * vib, t, 0.035);
+    snd.e5.frequency.setTargetAtTime(fire * 1.5, t, 0.035);
+    var load = gas ? 1 : 0.42;
+    var cut = snd.shiftT > 0 ? 0.55 : 1;
+    snd.engGain.gain.setTargetAtTime((0.10 + rn * 0.26) * load * cut, t, 0.06);
+    snd.engFilter.frequency.setTargetAtTime(180 + rn * 1500 + (gas ? 520 : 0), t, 0.06);
+    snd.exG.gain.setTargetAtTime((0.03 + rn * 0.13) * load * cut, t, 0.08);
+    snd.exF.frequency.setTargetAtTime(Math.max(90, fire * 2.2), t, 0.06);
+    snd.wG.gain.setTargetAtTime(sr * sr * 0.18, t, 0.15);
+    snd.rG.gain.setTargetAtTime(off ? 0 : Math.min(0.17, sr * 0.19), t, 0.12);
+    snd.rF.frequency.setTargetAtTime(off ? 200 : 340 + sr * 380, t, 0.15);
+    var sqAmt = (Math.abs(steer) > 0 && speed > 17) ? Math.min(0.2, (speed - 17) / 40 * Math.abs(steer)) : 0;
     snd.sqG.gain.setTargetAtTime(sqAmt, t, 0.08);
-    snd.sqF.frequency.setTargetAtTime(1500 + sr * 1100, t, 0.1);
-    var br = (braking && speed > 3) ? Math.min(0.24, speed / 55) : 0;
-    snd.brG.gain.setTargetAtTime(br * 0.35, t, br > lastBrake ? 0.03 : 0.16);
-    snd.brNG.gain.setTargetAtTime(br * 0.55, t, br > lastBrake ? 0.03 : 0.16);
-    snd.brO.frequency.setTargetAtTime(2300 + speed * 22 + Math.sin(t * 47) * 40, t, 0.05);
+    snd.sqF.frequency.setTargetAtTime(1400 + sr * 1000, t, 0.1);
+
+    // ترمز: خش بم لنت، و جیرۀ نازک لاستیک فقط در سرعت بالا
+    var brkNow = braking && speed > 1.5;
+    if (brkNow && !lastBrkKey) {
+      var th = actx.createOscillator(); th.type = 'sine';
+      th.frequency.setValueAtTime(120, t); th.frequency.exponentialRampToValueAtTime(55, t + 0.07);
+      var tg = actx.createGain(); tg.gain.setValueAtTime(0.0001, t);
+      tg.gain.exponentialRampToValueAtTime(0.16, t + 0.008); tg.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+      th.connect(tg); tg.connect(master); th.start(t); th.stop(t + 0.12);
+    }
+    lastBrkKey = brkNow ? 1 : 0;
+    var br = brkNow ? Math.min(0.16, speed / 70) : 0;
+    var fade = br > lastBrake ? 0.03 : 0.14;
+    snd.brNG.gain.setTargetAtTime(br * 0.75, t, fade);
+    snd.brNF.frequency.setTargetAtTime(380 + speed * 6, t, 0.1);
+    var sq2 = (brkNow && speed > 10) ? Math.min(0.05, (speed - 10) / 55 * 0.09) : 0;
+    snd.brSG.gain.setTargetAtTime(sq2, t, sq2 > 0 ? 0.05 : 0.12);
+    snd.brSF.frequency.setTargetAtTime(2050 + speed * 14 + Math.sin(t * 31) * 55, t, 0.04);
     lastBrake = br;
-    snd.ntG.gain.setTargetAtTime(nitroOn ? 0.3 : 0, t, 0.06);
+    snd.ntG.gain.setTargetAtTime(nitroOn ? 0.26 : 0, t, 0.05);
     snd.ofG.gain.setTargetAtTime(off ? Math.min(0.4, 0.1 + sr * 0.5) : 0, t, 0.1);
   }
   function silenceEngine() {
     if (actx && snd.engGain) {
       var t = actx.currentTime;
       snd.engGain.gain.setTargetAtTime(0, t, 0.08);
-      ['exG', 'wG', 'rG', 'sqG', 'brG', 'brNG', 'ntG', 'ofG'].forEach(function (kk) {
+      ['exG', 'wG', 'rG', 'sqG', 'brNG', 'brSG', 'ntG', 'ofG'].forEach(function (kk) {
         if (snd[kk]) snd[kk].gain.setTargetAtTime(0, t, 0.08);
       });
     }
@@ -5628,6 +5745,7 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
     state.crashT = 0; state.shakeT = 0;
     state.startZ = 0;
     endPad();
+    snd.gear = 0; snd.rpm = 850; snd.shiftT = 0;
   }
   function resetCameraBehind() {
     var dirX = Math.sin(state.heading), dirZ = Math.cos(state.heading);
@@ -5761,6 +5879,7 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
     }
     spdEl.textContent = fa(Math.round(s.speed * 3.6));
     nitEl.textContent = fa(Math.round(s.nitro));
+    if (gearEl) gearEl.textContent = fa((snd.gear || 0) + 1);
   }
   function flashPen(text) {
     hudPen.textContent = text;
