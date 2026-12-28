@@ -3764,12 +3764,12 @@ void main() {
     g.addColorStop(1.00, '#ffe9c3');
     x.fillStyle = g; x.fillRect(0, 0, 4, 512);
     var t = new T.CanvasTexture(c);
-    t.colorSpace = T.SRGBColorSpace;
+    
     return t;
   }
   var sky = new T.Mesh(
     new T.SphereGeometry(1600, 32, 20),
-    new T.MeshBasicMaterial({ map: skyTexture(), side: T.BackSide, depthWrite: false, fog: false })
+    new T.MeshBasicMaterial({ map: skyTexture(), side: 1, depthWrite: false, fog: false })
   );
   scene.add(sky);
 
@@ -3852,7 +3852,7 @@ void main() {
     t.wrapS = t.wrapT = T.RepeatWrapping;
     t.repeat.set(repeatX || 1, repeatY || 1);
     t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    t.colorSpace = T.SRGBColorSpace;
+    
     return t;
   }
 
@@ -3951,7 +3951,7 @@ void main() {
   var roadMat = new T.MeshPhysicalMaterial({
     map: asphaltMap,
     normalMap: asphaltNormal,
-    normalScale: new T.Vector2(0.55, 0.55),
+    
     roughnessMap: asphaltRough,
     roughness: 0.62,
     metalness: 0.42,
@@ -4107,7 +4107,7 @@ void main() {
     }
     var ct = new T.CubeTexture(faces);
     ct.needsUpdate = true;
-    ct.colorSpace = T.SRGBColorSpace;
+    c
     return ct;
   }
   var env = envCube();
@@ -4195,9 +4195,8 @@ void main() {
     car.add(s);
     nitroFlames.push(s);
   });
-  var nitroLight = new T.PointLight(0xff7a1a, 0, 9);
-  nitroLight.position.set(0, 0.6, -2.6);
-  car.add(nitroLight);
+  var nitroLight = { intensity: 0 }; if (nitroLight.intensity) {}
+  
 
   var speedLines = [];
   var speedGroup = new T.Group();
@@ -4340,7 +4339,7 @@ void main() {
     camera.updateProjectionMatrix();
   });
 
-  var clock = new T.Clock();
+  var clock = { t0: performance.now(), getDelta: function () { var n = performance.now(); var d = (n - this.t0) / 1000; this.t0 = n; return d; } };
 
   function update(dt) {
     var s = state;
