@@ -28,6 +28,23 @@ PATCHES = [
 for old, new in PATCHES:
     game = game.replace(old, new)
 
+# رنگ و بافت آسفالت: تیره‌تر و ریزتر
+LOOK = [
+    ("x.fillStyle = '#2f2f31';", "x.fillStyle = '#1b1b1e';"),
+    ("var v = 38 + Math.random() * 55;", "var v = 26 + Math.random() * 44;"),
+    ("uv.push(1, z / uvScaleV);", "uv.push(3, z / uvScaleV);"),
+    ("buildRibbon(ROAD_HALF, 0.03, roadMat, 8);", "buildRibbon(ROAD_HALF, 0.04, roadMat, 3.2);"),
+    ("roughness: 0.62,", "roughness: 0.8,"),
+    ("metalness: 0.42,", "metalness: 0.12,"),
+    ("clearcoat: 0.65,", "clearcoat: 0.55,"),
+    ("clearcoatRoughness: 0.22,", "clearcoatRoughness: 0.3,"),
+    ("envMapIntensity: 1.5,", "envMapIntensity: 0.85,"),
+    ("emissive: 0x222018, emissiveIntensity: 0.25", "emissive: 0x555544, emissiveIntensity: 0.5"),
+    ("color: 0x5a4a63, roughness: 1, metalness: 0", "color: 0x3b3550, roughness: 1, metalness: 0"),
+]
+for old, new in LOOK:
+    game = game.replace(old, new)
+
 out = shell + "<script>\n" + engine + "\n</script>\n<script>\n" + game + "\n</script>\n</body></html>"
 
 with open("index.html", "w", encoding="utf-8") as f:
