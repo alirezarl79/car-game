@@ -14,15 +14,15 @@ with open("engine.js", "w", encoding="utf-8") as f:
 
 import base64, os, urllib.request
 
-# دادهٔ مدل پیکان (از درایو یا فایل کنار پروژه)
-PEYKAN_ID = os.environ.get("PEYKAN_ID", "1jqLCDz84g49BJV-y8Sr5ERJot2Q7tpmh")
-if os.path.exists("peykan_data.js"):
-    peykan = open("peykan_data.js", encoding="utf-8").read()
+# دادهٔ مدل پیکان و درخت‌ها (از درایو یا فایل کنار پروژه)
+DATA_ID = os.environ.get("DATA_ID", "1VxCmeuf2D2-0h6G9xkyC_GZ7S9k8fAiZ")
+if os.path.exists("game_data.js"):
+    peykan = open("game_data.js", encoding="utf-8").read()
 else:
-    url = "https://drive.usercontent.google.com/download?id=" + PEYKAN_ID + "&export=download&confirm=t"
+    url = "https://drive.usercontent.google.com/download?id=" + DATA_ID + "&export=download&confirm=t"
     peykan = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})).read().decode("utf-8")
 
-GAME_ID = os.environ.get("GAME_ID", "1Z9gj_w9MTE4CjMOBhXnTqb_0uD48QDk2")
+GAME_ID = os.environ.get("GAME_ID", "1vWhZFPVNr5QFpawARnZ2NqBnVEOh3qIB")
 if os.path.exists("game_src.js"):
     game = open("game_src.js", encoding="utf-8").read()
 else:
@@ -60,9 +60,9 @@ LOOK = [
 for old, new in LOOK:
     game = game.replace(old, new)
 
-shell = shell.replace(
+shell = shell.replace("کوهستان", "جنگل").replace(
     "<p>بازی رانندگی سه‌بعدی با Three.js، بدون فایل باینری خارجی.</p>",
-    "<p>بازی رانندگی سه‌بعدی با Three.js، بدون فایل باینری خارجی.</p><p>مدل خودرو: m.zare1367 (CC-BY 4.0)</p>",
+    "<p>بازی رانندگی سه‌بعدی با Three.js، بدون فایل باینری خارجی.</p><p>مدل خودرو: m.zare1367 (CC-BY 4.0) — درخت: island_tree_02 از Poly Haven (CC0)</p>",
 )
 
 out = shell + "<script>\n" + engine + "\n</script>\n<script>\n" + peykan + "\n</script>\n<script>\n" + game + "\n</script>\n</body></html>"
