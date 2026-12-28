@@ -30,10 +30,10 @@ else:
     shell = drive_text(SHELL_ID)
 
 # ---------- موتور three.js (از کامیت پایه) ----------
-if os.path.exists("engine.js"):
+if os.path.exists("engine.js") and os.path.getsize("engine.js") > 50000:
     engine = open("engine.js", encoding="utf-8").read()
-elif os.environ.get("ENGINE_ID"):
-    engine = drive_text(ENGINE_ID)
+elif os.environ.get("ENGINE_ID") or True:
+    engine = drive_text(os.environ.get("ENGINE_ID", "1halpS4HhKW_ZK4LiHaL3t3xLOi7uAQg9"))
 else:
     html = fetch(BASE)
     start = html.index("<script>")
