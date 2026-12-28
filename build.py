@@ -12,6 +12,16 @@ engine = m.group(1)
 with open("engine.js", "w", encoding="utf-8") as f:
     f.write(engine)
 
+import base64, os, urllib.request
+
+# دادهٔ مدل پیکان (از درایو یا فایل کنار پروژه)
+PEYKAN_ID = os.environ.get("PEYKAN_ID", "1jqLCDz84g49BJV-y8Sr5ERJot2Q7tpmh")
+if os.path.exists("peykan_data.js"):
+    peykan = open("peykan_data.js", encoding="utf-8").read()
+else:
+    url = "https://drive.usercontent.google.com/download?id=" + PEYKAN_ID + "&export=download&confirm=t"
+    peykan = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})).read().decode("utf-8")
+
 game = open("game.js", encoding="utf-8").read()
 
 # شیم سازگاری: این باندل three.js فقط چند کلاس صادر می‌کند
@@ -45,7 +55,12 @@ LOOK = [
 for old, new in LOOK:
     game = game.replace(old, new)
 
-out = shell + "<script>\n" + engine + "\n</script>\n<script>\n" + game + "\n</script>\n</body></html>"
+shell = shell.replace(
+    "<p>بازی رانندگی سه‌بعدی با Three.js، بدون فایل باینری خارجی.</p>",
+    "<p>بازی رانندگی سه‌بعدی با Three.js، بدون فایل باینری خارجی.</p><p>مدل خودرو: m.zare1367 (CC-BY 4.0)</p>",
+)
+
+out = shell + "<script>\n" + engine + "\n</script>\n<script>\n" + peykan + "\n</script>\n<script>\n" + game + "\n</script>\n</body></html>"
 
 with open("index.html", "w", encoding="utf-8") as f:
     f.write(out)
