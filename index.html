@@ -3911,6 +3911,28 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     'background:rgba(200,30,30,.85);color:#fff;font:bold 14px Tahoma,sans-serif;z-index:20;display:none;text-align:center;direction:rtl;white-space:nowrap';
   document.body.appendChild(warn);
 
+  // دکمهٔ دوربین و داشبورد کابین
+  var camNames = ['پشت ماشین', 'پشت نزدیک', 'داخل کابین', 'کاپوت', 'نمای بالا'];
+  var camMode = 0, wheelAngle = 0;
+  var btnCam = document.createElement('button');
+  btnCam.id = 'btnCam';
+  btnCam.style.cssText = 'position:fixed;left:14px;bottom:74px;z-index:16;height:46px;padding:0 14px;border-radius:23px;' +
+    'border:1px solid rgba(255,255,255,.4);background:rgba(10,14,26,.6);color:#fff;font:bold 13px Tahoma;' +
+    'display:none;align-items:center;gap:6px;direction:rtl;white-space:nowrap';
+  btnCam.textContent = '📷 پشت ماشین';
+  document.body.appendChild(btnCam);
+  var dash = document.createElement('div');
+  dash.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:165px;pointer-events:none;z-index:6;display:none';
+  dash.innerHTML = '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,16,0) 0%,rgba(10,12,16,.7) 34%,#0c0d11 55%,#060709 100%);border-radius:55% 55% 0 0/45% 45% 0 0"></div>' +
+    '<div style="position:absolute;left:50%;bottom:-64px;width:150px;height:150px;margin-left:-75px;border-radius:50%;border:12px solid #14161b;box-shadow:0 0 0 2px #2b3038 inset,0 -2px 4px rgba(255,255,255,.08)">' +
+    '<div id="swheel" style="position:absolute;inset:0;border-radius:50%">' +
+    '<div style="position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#1c2027;border:2px solid #343b46"></div>' +
+    '<div style="position:absolute;left:50%;top:6px;width:6px;height:100%;margin-left:-3px;background:#14161b"></div>' +
+    '<div style="position:absolute;left:6px;top:50%;width:100%;height:6px;margin-top:-3px;background:#14161b"></div>' +
+    '</div></div>';
+  document.body.appendChild(dash);
+  var swheel = document.getElementById('swheel');
+
   // لایهٔ خطوط سرعت
   var fx = document.createElement('canvas');
   fx.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5';
@@ -4931,7 +4953,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     { n: 'نقره‌ای', c: 0xc8ccd2 },
     { n: 'فیروزه‌ای', c: 0x1fa8a0 }
   ];
-  var save = { unlocked: 1, stars: [], best: [], color: 0, vol: 70, sens: 100, quality: 1, shake: 1, freeBest: 0 };
+  var save = { unlocked: 1, stars: [], best: [], color: 0, vol: 70, sens: 100, quality: 1, shake: 1, freeBest: 0, camMode: 0 };
   try {
     var raw = localStorage.getItem('peykan_v3');
     if (raw) {
@@ -4987,6 +5009,15 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     penalty: 0, crashT: 0, shakeT: 0, camMenu: 0, finished: false
   };
 
+  function setCam(m) {
+    camMode = ((m % camNames.length) + camNames.length) % camNames.length;
+    save.camMode = camMode;
+    btnCam.textContent = '📷 ' + camNames[camMode];
+    car.visible = (camMode !== 2 && camMode !== 3);
+    dash.style.display = (camMode === 2 && state.screen === 'play') ? 'block' : 'none';
+  }
+  btnCam.addEventListener('click', function () { setCam(camMode + 1); persist(); });
+
   function bindel(id, key) {
     var el = $(id);
     if (!el) return;
@@ -5008,6 +5039,7 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = 1;
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = 1;
     if (e.key === 'Shift' || e.key === 'n' || e.key === 'N') keys.nitro = 1;
+    if (e.key === 'c' || e.key === 'C') { setCam(camMode + 1); persist(); }
   });
   window.addEventListener('keyup', function (e) {
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.gas = 0;
@@ -5170,6 +5202,9 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     hud.style.display = 'none';
     ctrls.style.display = 'none';
     $('btnPause').style.display = 'none';
+    btnCam.style.display = 'none';
+    dash.style.display = 'none';
+    car.visible = true;
     warn.style.display = 'none';
     silenceEngine();
     fx.getContext('2d').clearRect(0, 0, fx.width, fx.height);
@@ -5206,8 +5241,10 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     hud.style.display = 'block';
     ctrls.style.display = 'flex';
     $('btnPause').style.display = 'flex';
+    btnCam.style.display = 'flex';
     warn.style.display = 'none';
     document.documentElement.style.background = '#0a0a12';
+    setCam(save.camMode || 0);
     updateHud(true);
   }
 
@@ -5216,6 +5253,9 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
     hud.style.display = 'none';
     ctrls.style.display = 'none';
     $('btnPause').style.display = 'none';
+    btnCam.style.display = 'none';
+    dash.style.display = 'none';
+    car.visible = true;
     warn.style.display = 'none';
     silenceEngine();
     $('resTitle').textContent = title;
@@ -5404,11 +5444,13 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
   $('btnPause').addEventListener('click', function () {
     if (state.screen !== 'play') return;
     state.screen = 'pause';
+    dash.style.display = 'none';
     showOnly('pause');
   });
   $('btnResume').addEventListener('click', function () {
     if (state.screen !== 'pause') return;
     state.screen = 'play';
+    setCam(camMode);
     showOnly(null);
   });
   $('btnRestart').addEventListener('click', function () { startStage(state.stage); });
@@ -5590,23 +5632,57 @@ var TREE_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W
       headSprites.forEach(function (hs) { hs.material.opacity = nightMode ? 0.9 : 0.15; });
     }
 
-    // دوربین
-    var back = 11 + s.speed * 0.06;
-    camTarget.set(car.position.x - dirX * back, cy + 5.4 + s.speed * 0.015, car.position.z - dirZ * back);
-    camera.position.lerp(camTarget, Math.min(1, 6 * dt));
+    // دوربین: چند زاویهٔ دید
+    var slope = Math.tan(-car.rotation.x);
+    var fovBase = 62;
+    if (camMode === 0) {
+      var back = 11 + s.speed * 0.06;
+      camTarget.set(car.position.x - dirX * back, cy + 5.4 + s.speed * 0.015, car.position.z - dirZ * back);
+      camera.position.lerp(camTarget, Math.min(1, 6 * dt));
+      camera.lookAt(car.position.x + dirX * 7, cy + 1.5, car.position.z + dirZ * 7);
+      fovBase = 62;
+    } else if (camMode === 1) {
+      var back2 = 6.8 + s.speed * 0.035;
+      camTarget.set(car.position.x - dirX * back2, cy + 3.3 + s.speed * 0.01, car.position.z - dirZ * back2);
+      camera.position.lerp(camTarget, Math.min(1, 8 * dt));
+      camera.lookAt(car.position.x + dirX * 9, cy + 1.4, car.position.z + dirZ * 9);
+      fovBase = 68;
+    } else if (camMode === 2) {
+      // داخل کابین: دوربین روی صندلی راننده
+      var lxv = Math.cos(s.heading) * 0.36, lzv = -Math.sin(s.heading) * 0.36;
+      camera.position.set(car.position.x - dirX * 0.1 + lxv, cy + 1.16, car.position.z - dirZ * 0.1 + lzv);
+      camera.lookAt(car.position.x + dirX * 20 + lxv * 0.5, cy + 1.0 + slope * 20, car.position.z + dirZ * 20 + lzv * 0.5);
+      fovBase = 72;
+    } else if (camMode === 3) {
+      // روی کاپوت
+      camera.position.set(car.position.x + dirX * 1.25, cy + 1.18, car.position.z + dirZ * 1.25);
+      camera.lookAt(car.position.x + dirX * 26, cy + 1.0 + slope * 26, car.position.z + dirZ * 26);
+      fovBase = 68;
+    } else {
+      // نمای بالا
+      camTarget.set(car.position.x - dirX * 11.5, cy + 8, car.position.z - dirZ * 11.5);
+      camera.position.lerp(camTarget, Math.min(1, 5 * dt));
+      camera.lookAt(car.position.x + dirX * 6, cy + 0.4, car.position.z + dirZ * 6);
+      fovBase = 58;
+    }
     if (save.shake && s.speed > 22) {
-      camera.position.x += (Math.random() - 0.5) * (s.speed - 22) * 0.004;
-      camera.position.y += (Math.random() - 0.5) * (s.speed - 22) * 0.003;
+      var shAmt = camMode >= 2 ? 0.4 : 1;
+      camera.position.x += (Math.random() - 0.5) * (s.speed - 22) * 0.004 * shAmt;
+      camera.position.y += (Math.random() - 0.5) * (s.speed - 22) * 0.003 * shAmt;
     }
     if (s.shakeT > 0) {
       s.shakeT -= dt;
       camera.position.x += (Math.random() - 0.5) * 0.5;
       camera.position.y += (Math.random() - 0.5) * 0.35;
     }
-    camera.lookAt(car.position.x + dirX * 7, cy + 1.5, car.position.z + dirZ * 7);
-    var targetFov = 62 + Math.min(18, s.speed * 0.45);
+    var targetFov = fovBase + Math.min(18, s.speed * 0.45);
     camera.fov += (targetFov - camera.fov) * Math.min(1, 3 * dt);
     camera.updateProjectionMatrix();
+    // فرمان داشبورد در نمای کابین
+    if (camMode === 2) {
+      wheelAngle += (-steer * 60 - wheelAngle) * Math.min(1, 10 * dt);
+      swheel.style.transform = 'rotate(' + wheelAngle.toFixed(1) + 'deg)';
+    }
 
     sun.target.position.set(car.position.x, cy, car.position.z);
     sun.position.set(car.position.x - 120, cy + 90, car.position.z + 160);
