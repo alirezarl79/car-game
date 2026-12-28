@@ -32,6 +32,8 @@ else:
 # ---------- موتور three.js (از کامیت پایه) ----------
 if os.path.exists("engine.js"):
     engine = open("engine.js", encoding="utf-8").read()
+elif os.environ.get("ENGINE_ID"):
+    engine = drive_text(ENGINE_ID)
 else:
     html = fetch(BASE)
     start = html.index("<script>")
@@ -41,11 +43,12 @@ else:
         f.write(engine)
 
 # ---------- دادهٔ مدل پیکان و درخت‌ها ----------
-DATA_ID = os.environ.get("DATA_ID", "1VxCmeuf2D2-0h6G9xkyC_GZ7S9k8fAiZ")
+DATA_ID = os.environ.get("DATA_ID", "1tSYcLMb1xaNtYYthubR7okbs2Hs7ctIU")
 data = unpack("game_data.js", DATA_ID)
 
 # ---------- کد بازی ----------
-GAME_ID = os.environ.get("GAME_ID", "1BxSrFam6uG6m4rm5sAlf5HXEn7HbltiK")
+GAME_ID = os.environ.get("GAME_ID", "1a7CZoloUnrC50jXNjL75G72yLNAt1hUP")
+ENGINE_ID = os.environ.get("ENGINE_ID", "1halpS4HhKW_ZK4LiHaL3t3xLOi7uAQg9")
 if os.path.exists("game_v3.js") or os.path.exists("game_v3.js.b64"):
     game = unpack("game_v3.js", GAME_ID)
 else:
