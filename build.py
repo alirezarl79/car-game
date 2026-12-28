@@ -22,7 +22,12 @@ else:
     url = "https://drive.usercontent.google.com/download?id=" + PEYKAN_ID + "&export=download&confirm=t"
     peykan = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})).read().decode("utf-8")
 
-game = open("game.js", encoding="utf-8").read()
+GAME_ID = os.environ.get("GAME_ID", "1Z9gj_w9MTE4CjMOBhXnTqb_0uD48QDk2")
+if os.path.exists("game_src.js"):
+    game = open("game_src.js", encoding="utf-8").read()
+else:
+    gurl = "https://drive.usercontent.google.com/download?id=" + GAME_ID + "&export=download&confirm=t"
+    game = urllib.request.urlopen(urllib.request.Request(gurl, headers={"User-Agent": "Mozilla/5.0"})).read().decode("utf-8")
 
 # شیم سازگاری: این باندل three.js فقط چند کلاس صادر می‌کند
 PATCHES = [
