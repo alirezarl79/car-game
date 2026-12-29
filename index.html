@@ -4899,6 +4899,56 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     }
   })();
 
+  // ---------- صخره‌ها و سنگ‌های حاشیهٔ جاده ----------
+  (function buildRocks() {
+    var rockGeos = [];
+    function makeRock(seed) {
+      var g = new T.BoxGeometry(1, 1, 1, 2, 2, 2);
+      var p = g.attributes.position;
+      var s = seed;
+      function hr() { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }
+      var map = {};
+      for (var i = 0; i < p.count; i++) {
+        var x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        var key = x.toFixed(3) + '_' + y.toFixed(3) + '_' + z.toFixed(3);
+        var j = map[key];
+        if (!j) { j = map[key] = [(hr() - 0.5) * 0.55, (hr() - 0.5) * 0.55, (hr() - 0.5) * 0.55]; }
+        p.setXYZ(i, x + j[0], y + j[1], z + j[2]);
+      }
+      g.computeVertexNormals();
+      return g;
+    }
+    for (var v = 0; v < 3; v++) rockGeos.push(makeRock(97 + v * 131));
+    var rockMats = [
+      new T.MeshStandardMaterial({ color: 0x8b8578, roughness: 0.96, metalness: 0 }),
+      new T.MeshStandardMaterial({ color: 0x9a8f7c, roughness: 0.96, metalness: 0 }),
+      new T.MeshStandardMaterial({ color: 0x7d7a70, roughness: 0.96, metalness: 0 })
+    ];
+    var seedR = 4241;
+    function rr() { seedR = (seedR * 1103515245 + 12345) & 0x7fffffff; return seedR / 0x7fffffff; }
+    for (var rz = Z_START + 30; rz < Z_END; rz += 38) {
+      var cxr2 = centerX(rz), dxr2 = centerDX(rz), angr2 = Math.atan(dxr2);
+      for (var sd = -1; sd <= 1; sd += 2) {
+        if (rr() < 0.3) continue;
+        var n = 1 + Math.floor(rr() * 3);
+        for (var k = 0; k < n; k++) {
+          var off2 = 12 + rr() * 26;
+          var px2 = cxr2 + Math.cos(angr2) * off2 * sd + (rr() - 0.5) * 8;
+          var pz2 = rz + (rr() - 0.5) * 26;
+          if (nearGas(px2, pz2)) continue;
+          var py2 = terrainH(px2, pz2) - 0.25;
+          var sc2 = 0.7 + rr() * 1.9;
+          var msh2 = new T.Mesh(rockGeos[Math.floor(rr() * 3)], rockMats[Math.floor(rr() * 3)]);
+          msh2.position.set(px2, py2, pz2);
+          msh2.rotation.set(rr() * 0.5, rr() * 6.28, rr() * 0.5);
+          msh2.scale.set(sc2 * (0.8 + rr() * 0.6), sc2 * (0.5 + rr() * 0.6), sc2 * (0.8 + rr() * 0.6));
+          msh2.castShadow = true; msh2.receiveShadow = true;
+          scene.add(msh2);
+        }
+      }
+    }
+  })();
+
   // ---------- اتومبیل بازیکن (پیکان) ----------
   function envCube() {
     var faces = [];
