@@ -36,7 +36,7 @@ if EXTRA_ID:
     except Exception as e:
         print("extra skipped:", e)
 
-GAME_ID = os.environ.get("GAME_ID", "1DsoIE69C365TEaTpUCKjZcovUjiy41KR")
+GAME_ID = os.environ.get("GAME_ID", "1fqsGKVHYz6QzLr0PYUai5UT6hzf6ET4-")
 game = maybe_gunzip(drive_text(GAME_ID))
 
 out = (shell + "<script>\n" + engine + "\n</script>\n<script>\n" + data +
