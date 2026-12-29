@@ -4906,6 +4906,111 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     }
   })();
 
+  // ---------- ماشین‌های ایرانی پارک‌شده کنار جاده ----------
+  var parkedMats = [];
+  (function buildParkedCars() {
+    if (typeof PEYKAN_GEO === 'undefined') return;
+    var bytes = b64bytes(PEYKAN_GEO), dv = new DataView(bytes.buffer);
+    var nParts = dv.getUint32(0, true), ho = 4, pmeta = [];
+    for (var p = 0; p < nParts; p++) {
+      pmeta.push({ kind: dv.getUint32(ho, true), nv: dv.getUint32(ho + 4, true), ni: dv.getUint32(ho + 8, true), cx: dv.getFloat32(ho + 12, true), cy: dv.getFloat32(ho + 16, true), cz: dv.getFloat32(ho + 20, true) });
+      ho += 24;
+    }
+    var Q = 6000.0, o = ho, bodyGeos = [], wheelParts = [];
+    function readGeo(m) {
+      var nv = m.nv, ni = m.ni;
+      var pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Array(ni);
+      for (var i = 0; i < nv * 3; i++) pos[i] = dv.getInt16(o + i * 2, true) / Q;
+      o += nv * 6;
+      for (i = 0; i < nv * 3; i++) nor[i] = dv.getInt8(o + i) / 127;
+      o += nv * 3;
+      for (i = 0; i < nv * 2; i++) uv[i] = dv.getUint16(o + i * 2, true) / 65535;
+      o += nv * 4;
+      for (i = 0; i < ni; i++) idx[i] = dv.getUint32(o + i * 4, true);
+      o += ni * 4;
+      var gg = new T.BufferGeometry();
+      gg.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      gg.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+      gg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+      gg.setIndex(idx);
+      gg.computeBoundingBox();
+      return { g: gg, pos: pos, idx: idx, uv: uv, nor: nor };
+    }
+    for (p = 0; p < nParts; p++) {
+      var m = pmeta[p], R = readGeo(m);
+      if (m.kind === 0) { bodyGeos.push(R.g); continue; }
+      var R2 = 0.56 * 0.56, tireIdx = [], restIdx = [], sx = 0, sy = 0, sz = 0, nc = 0;
+      for (var ti = 0; ti < R.idx.length; ti += 3) {
+        var ia = R.idx[ti], ib = R.idx[ti + 1], ic = R.idx[ti + 2], inW = true;
+        var ids = [ia, ib, ic];
+        for (var kk = 0; kk < 3; kk++) {
+          var vo = ids[kk] * 3, yy = R.pos[vo + 1], zz = R.pos[vo + 2];
+          if (yy * yy + zz * zz > R2) { inW = false; break; }
+        }
+        if (inW) tireIdx.push(ia, ib, ic); else restIdx.push(ia, ib, ic);
+      }
+      function mk(idxArr, shift) {
+        var gg = new T.BufferGeometry();
+        var posC = new Float32Array(R.pos);
+        gg.setAttribute('position', new T.Float32BufferAttribute(R.pos, 3));
+        gg.setAttribute('normal', new T.Float32BufferAttribute(R.nor, 3));
+        gg.setAttribute('uv', new T.Float32BufferAttribute(R.uv, 2));
+        gg.setIndex(idxArr);
+        if (shift) gg.translate(-shift[0], -shift[1], -shift[2]);
+        gg.computeBoundingSphere();
+        return gg;
+      }
+      if (restIdx.length) wheelParts.push({ tire: false, geo: mk(restIdx, null), off: [-m.cx, m.cy, -m.cz] });
+      if (tireIdx.length) {
+        var seen = {};
+        for (var vi = 0; vi < tireIdx.length; vi++) {
+          if (seen[tireIdx[vi]]) continue;
+          seen[tireIdx[vi]] = 1;
+          var vo2 = tireIdx[vi] * 3;
+          sx += R.pos[vo2]; sy += R.pos[vo2 + 1]; sz += R.pos[vo2 + 2]; nc++;
+        }
+        var wc = nc ? [sx / nc, sy / nc, sz / nc] : [0, 0, 0];
+        wheelParts.push({ tire: true, geo: mk(tireIdx, wc), off: [-m.cx, m.cy, -m.cz] });
+      }
+    }
+    var tireMat = new T.MeshStandardMaterial({ color: 0x141414, roughness: 0.9, metalness: 0.05 });
+    var tints = [0xffffff, 0xffd2cc, 0xdfe6ff, 0xe8f2d8, 0xd8d8d8, 0xffe9b8];
+    var parkedSpots = [Z_START + 250, Z_START + 330, Z_START + 815, Z_START + 905, Z_START + 1375, Z_START + 1465, Z_START + 1935, Z_START + 2025, Z_START + 520, Z_START + 1120];
+    for (var si = 0; si < parkedSpots.length; si++) {
+      var pz = parkedSpots[si];
+      if (pz >= Z_END - 40) continue;
+      var pcx = centerX(pz), pdx = centerDX(pz), pang = Math.atan(pdx);
+      var sideP = si % 2 === 0 ? -1 : 1;
+      var offP = 12.5 + (si % 3) * 1.2;
+      var px = pcx + Math.cos(pang) * offP * sideP, pzz = pz - Math.sin(pang) * offP * sideP;
+      if (nearGas(px, pzz)) continue;
+      var py = terrainH(px, pzz);
+      var matC = new T.MeshPhysicalMaterial({
+        color: tints[si % tints.length], metalness: 0.4, roughness: 0.34,
+        clearcoat: 0.9, clearcoatRoughness: 0.1, envMap: env, envMapIntensity: 1.0
+      });
+      parkedMats.push(matC);
+      var grp = new T.Group();
+      for (var bi = 0; bi < bodyGeos.length; bi++) {
+        var bm = new T.Mesh(bodyGeos[bi], matC);
+        bm.rotation.y = Math.PI;
+        bm.castShadow = true; bm.receiveShadow = true;
+        grp.add(bm);
+      }
+      for (var wp = 0; wp < wheelParts.length; wp++) {
+        var wpp = wheelParts[wp];
+        var wm = new T.Mesh(wpp.geo, wpp.tire ? tireMat : matC);
+        wm.position.set(wpp.off[0], wpp.off[1], wpp.off[2]);
+        wm.rotation.y = Math.PI;
+        wm.castShadow = true; wm.receiveShadow = true;
+        grp.add(wm);
+      }
+      grp.position.set(px, py, pzz);
+      grp.rotation.y = pang + (sideP > 0 ? Math.PI : 0);
+      scene.add(grp);
+    }
+  })();
+
   // ---------- چایخانه و رستوران بین‌راهی ----------
   var teahouses = [];
   (function buildTeahouses() {
@@ -5659,6 +5764,7 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
       carTex = new T.CanvasTexture(cc);
       carTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       carMat.map = carTex; carMat.needsUpdate = true;
+      for (var pmi = 0; pmi < parkedMats.length; pmi++) { parkedMats[pmi].map = carTex; parkedMats[pmi].needsUpdate = true; }
       if (reflCar.children.length) { reflCar.children[0].material.map = carTex; reflCar.children[0].material.needsUpdate = true; }
     }
   }
