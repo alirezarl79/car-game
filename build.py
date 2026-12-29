@@ -22,6 +22,12 @@ def unpack(name, file_id):
     return drive_text(file_id)
 
 
+def maybe_gunzip(text):
+    if text.startswith("GZB64:"):
+        return gzip.decompress(base64.b64decode(text[6:].strip())).decode("utf-8")
+    return text
+
+
 # ---------- شل (HTML/CSS) ----------
 SHELL_ID = os.environ.get("SHELL_ID", "1-zjyyVLVAU5EMTb8MZI2A7RLfUtiqeEj")
 if os.path.exists("shell.html") or os.path.exists("shell.html.b64"):
@@ -47,12 +53,12 @@ DATA_ID = os.environ.get("DATA_ID", "1tSYcLMb1xaNtYYthubR7okbs2Hs7ctIU")
 data = unpack("game_data.js", DATA_ID)
 
 # ---------- کد بازی ----------
-GAME_ID = os.environ.get("GAME_ID", "1Lkr13Cp6Q5msWyYNwruCwHWHStyWiLQ-")
+GAME_ID = os.environ.get("GAME_ID", "1xGb7qQzBy5eWrZBL74wvQB_3T4rNBTTG")
 ENGINE_ID = os.environ.get("ENGINE_ID", "1halpS4HhKW_ZK4LiHaL3t3xLOi7uAQg9")
 if os.path.exists("game_v3.js") or os.path.exists("game_v3.js.b64"):
     game = unpack("game_v3.js", GAME_ID)
 else:
-    game = drive_text(GAME_ID)
+    game = maybe_gunzip(drive_text(GAME_ID))
 
 out = (shell + "<script>\n" + engine + "\n</script>\n<script>\n" + data +
        "\n</script>\n<script>\n" + game + "\n</script>\n</body></html>")
