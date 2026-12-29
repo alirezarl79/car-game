@@ -1,4 +1,4 @@
-import os, re, base64, gzip, urllib.request
+import os, base64, gzip, urllib.request
 
 
 def fetch(url):
@@ -36,7 +36,7 @@ if EXTRA_ID:
     except Exception as e:
         print("extra skipped:", e)
 
-GAME_ID = os.environ.get("GAME_ID", "1bGuFjDC9dN6ep4CpPfpDcBbATywV949W")
+GAME_ID = os.environ.get("GAME_ID", "1XxUzqKdm2qAUDiXYcLDlKhzf3-kw7pig")
 game = maybe_gunzip(drive_text(GAME_ID))
 
 out = (shell + "<script>\n" + engine + "\n</script>\n<script>\n" + data +
