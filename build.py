@@ -52,8 +52,17 @@ else:
 DATA_ID = os.environ.get("DATA_ID", "1tSYcLMb1xaNtYYthubR7okbs2Hs7ctIU")
 data = unpack("game_data.js", DATA_ID)
 
+# ---------- مدل‌های اضافه (آدم‌ها و ...) ----------
+EXTRA_ID = os.environ.get("EXTRA_ID", "1sQnz1Fg7SyiOr4opau2m70lmfTQr46Qh")
+extra = ""
+if EXTRA_ID:
+    try:
+        extra = maybe_gunzip(drive_text(EXTRA_ID)) + "\n"
+    except Exception as e:
+        print("extra skipped:", e)
+
 # ---------- کد بازی ----------
-GAME_ID = os.environ.get("GAME_ID", "1xGb7qQzBy5eWrZBL74wvQB_3T4rNBTTG")
+GAME_ID = os.environ.get("GAME_ID", "18VjqHza3pw0O1-2eJh8zyZxBURAbKEG6")
 ENGINE_ID = os.environ.get("ENGINE_ID", "1halpS4HhKW_ZK4LiHaL3t3xLOi7uAQg9")
 if os.path.exists("game_v3.js") or os.path.exists("game_v3.js.b64"):
     game = unpack("game_v3.js", GAME_ID)
@@ -61,9 +70,10 @@ else:
     game = maybe_gunzip(drive_text(GAME_ID))
 
 out = (shell + "<script>\n" + engine + "\n</script>\n<script>\n" + data +
-       "\n</script>\n<script>\n" + game + "\n</script>\n</body></html>")
+       "\n</script>\n<script>\n" + extra + "\n</script>\n<script>\n" + game +
+       "\n</script>\n</body></html>")
 
 with open("index.html", "w", encoding="utf-8") as f:
     f.write(out)
 
-print("index.html", len(out), "bytes; engine", len(engine), "game", len(game), "data", len(data))
+print("index.html", len(out), "bytes; engine", len(engine), "game", len(game), "data", len(data), "extra", len(extra))
