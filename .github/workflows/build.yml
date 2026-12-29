@@ -6,6 +6,7 @@ on:
       - 'game.js'
       - 'shell.html'
       - 'build.py'
+      - 'game_id.txt'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
