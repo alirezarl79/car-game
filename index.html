@@ -4906,6 +4906,96 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     }
   })();
 
+  // ---------- چایخانه و رستوران بین‌راهی ----------
+  var teahouses = [];
+  (function buildTeahouses() {
+    var matWall = new T.MeshStandardMaterial({ color: 0xc9a887, roughness: 0.92, metalness: 0 });
+    var matStone = new T.MeshStandardMaterial({ color: 0x9c968c, roughness: 0.95, metalness: 0 });
+    var matRoof = new T.MeshStandardMaterial({ color: 0x2f6b4f, roughness: 0.6, metalness: 0.35 });
+    var matWood = new T.MeshStandardMaterial({ color: 0x7a4f2a, roughness: 0.85, metalness: 0.02 });
+    var matDark = new T.MeshStandardMaterial({ color: 0x2b2018, roughness: 0.7, metalness: 0.1 });
+    var matGlass = new T.MeshStandardMaterial({ color: 0x8fd4e8, roughness: 0.2, metalness: 0.4, emissive: 0x3a5a66, emissiveIntensity: 0.5 });
+    var matCopper = new T.MeshStandardMaterial({ color: 0xb87333, roughness: 0.35, metalness: 0.85 });
+    var matCloth = new T.MeshStandardMaterial({ color: 0xb63030, roughness: 0.9, metalness: 0 });
+    var box = new T.BoxGeometry(1, 1, 1);
+    var cyl = new T.CylinderGeometry(0.5, 0.5, 1, 14);
+    function part(grp, geo, mat, x, y, z, sx, sy, sz, ry, rz) {
+      var m = new T.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.scale.set(sx, sy, sz);
+      if (ry) m.rotation.y = ry;
+      if (rz) m.rotation.z = rz;
+      m.castShadow = true; m.receiveShadow = true;
+      grp.add(m);
+      return m;
+    }
+    var spotsT = [Z_START + 300, Z_START + 860, Z_START + 1420, Z_START + 1980];
+    for (var ti = 0; ti < spotsT.length; ti++) {
+      var tz = spotsT[ti];
+      if (tz >= Z_END - 40) continue;
+      var tcx = centerX(tz), tdx = centerDX(tz), tang = Math.atan(tdx);
+      var sideT = ti % 2 === 0 ? 1 : -1;
+      var offT = 26;
+      var tx = tcx + Math.cos(tang) * offT * sideT;
+      var tzz = tz - Math.sin(tang) * offT * sideT;
+      if (nearGas(tx, tzz)) continue;
+      var ty = terrainH(tx, tzz);
+      var grp = new T.Group();
+      grp.position.set(tx, ty, tzz);
+      grp.rotation.y = tang + (sideT > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+      // سکو
+      part(grp, box, matStone, 0, 0.15, 0, 14, 0.3, 10);
+      // بدنه
+      part(grp, box, matWall, 0, 1.9, -1.6, 10, 3.2, 6);
+      // پشت‌بام شیب‌دار
+      part(grp, box, matRoof, 0, 3.95, -3.0, 11, 0.18, 4.4, 0, -0.42);
+      part(grp, box, matRoof, 0, 3.95, -0.2, 11, 0.18, 4.4, 0, 0.42);
+      // پنجره‌ها و در
+      part(grp, box, matGlass, -3, 2.2, 1.42, 2.2, 1.3, 0.12);
+      part(grp, box, matGlass, 3, 2.2, 1.42, 2.2, 1.3, 0.12);
+      part(grp, box, matDark, 0, 1.55, 1.42, 1.3, 2.6, 0.14);
+      // ایوان چوبی
+      part(grp, box, matWood, 0, 0.38, 3.6, 12.4, 0.16, 4.2);
+      part(grp, box, matRoof, 0, 3.05, 3.7, 12.8, 0.14, 4.6);
+      var pxs = [-5.9, -2.0, 2.0, 5.9];
+      for (var pi = 0; pi < pxs.length; pi++) {
+        part(grp, cyl, matWood, pxs[pi], 1.7, 5.6, 0.22, 2.7, 0.22);
+      }
+      // میز و نیمکت‌های چوبی زیر ایوان
+      var txx = [-4.2, 0, 4.2];
+      for (var k = 0; k < txx.length; k++) {
+        part(grp, cyl, matWood, txx[k], 1.0, 3.4, 1.1, 0.1, 1.1);
+        part(grp, cyl, matWood, txx[k], 0.78, 3.4, 0.18, 0.44, 0.18);
+        part(grp, box, matWood, txx[k], 0.75, 2.5, 1.5, 0.1, 0.42);
+        part(grp, box, matWood, txx[k], 0.75, 4.3, 1.5, 0.1, 0.42);
+      }
+      // سماور روی پیشخوان
+      part(grp, cyl, matCopper, -1.6, 2.35, 1.9, 0.55, 1.1, 0.55);
+      part(grp, cyl, matCopper, -1.6, 2.95, 1.9, 0.2, 0.3, 0.2);
+      // تابلوی چایخانه
+      var signMat = new T.MeshStandardMaterial({ color: 0x1c3b2a, roughness: 0.7, metalness: 0.1, emissive: 0x0b1a12, emissiveIntensity: 0.6 });
+      var cv = document.createElement('canvas');
+      cv.width = 512; cv.height = 128;
+      var cx2 = cv.getContext('2d');
+      cx2.fillStyle = '#16382a'; cx2.fillRect(0, 0, 512, 128);
+      cx2.strokeStyle = '#e8c368'; cx2.lineWidth = 8; cx2.strokeRect(8, 8, 496, 112);
+      cx2.fillStyle = '#f4d98a';
+      cx2.font = 'bold 62px Tahoma, sans-serif';
+      cx2.textAlign = 'center'; cx2.textBaseline = 'middle';
+      cx2.fillText('چایخانه و رستوران', 256, 68);
+      var sTex = new T.CanvasTexture(cv);
+      signMat.map = sTex; signMat.needsUpdate = true;
+      var signBoard = part(grp, box, signMat, 0, 4.9, 1.6, 8.4, 1.5, 0.25);
+      signBoard.rotation.x = 0.06;
+      // پرچم‌های کوچک پارچه‌ای روی ایوان
+      for (var fi = 0; fi < 3; fi++) {
+        part(grp, box, matCloth, -4.2 + fi * 4.2, 2.85, 5.75, 1.2, 0.36, 0.05);
+      }
+      scene.add(grp);
+      teahouses.push({ x: tx, z: tzz });
+    }
+  })();
+
   // ---------- صخره‌ها و سنگ‌های حاشیهٔ جاده ----------
   (function buildRocks() {
     var rockGeos = [];
