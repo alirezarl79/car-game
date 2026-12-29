@@ -62,7 +62,7 @@ if EXTRA_ID:
         print("extra skipped:", e)
 
 # ---------- کد بازی ----------
-GAME_ID = os.environ.get("GAME_ID", "1opvztDY_ZC0TiWTSEJ-opLlCTqGqL2gt")
+GAME_ID = os.environ.get("GAME_ID", "1J06TtjmccDvKEaF02cDMPSna4Uluu-qY")
 ENGINE_ID = os.environ.get("ENGINE_ID", "1halpS4HhKW_ZK4LiHaL3t3xLOi7uAQg9")
 if os.path.exists("game_v3.js") or os.path.exists("game_v3.js.b64"):
     game = unpack("game_v3.js", GAME_ID)
