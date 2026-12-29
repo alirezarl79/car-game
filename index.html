@@ -5240,7 +5240,7 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
       var tx = tcx + Math.cos(tang) * offT * sideT;
       var tzz = tz - Math.sin(tang) * offT * sideT;
       if (nearGas(tx, tzz)) continue;
-      var ty = terrainH(tx, tzz);
+      var ty = centerY(tz);
       var grp = new T.Group();
       grp.position.set(tx, ty, tzz);
       grp.rotation.y = tang + (sideT > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
@@ -6791,6 +6791,16 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
       flashPen('⛽ در حال بنزین زدن… ' + fa(Math.round(s.fuel)) + '٪');
     } else if (s.fuel <= 0) {
       flashPen('⛽ بنزین تمام شد! به پمپ بنزین برو');
+    }
+    // چایخانه و رستوران: کنارش توقف کن، چای و غذا می‌گیری و نیترو پر می‌شود
+    for (var thi = 0; thi < teahouses.length; thi++) {
+      var tht = teahouses[thi], thdx = car.position.x - tht.x, thdz = car.position.z - tht.z;
+      if (thdx * thdx + thdz * thdz < 22 * 22 && s.speed < 4 && s.nitro < 99.5) {
+        s.nitro = Math.min(100, s.nitro + 22 * dt);
+        s.fuel = Math.min(100, s.fuel + 4 * dt);
+        flashPen('☕ چایخانه: چای و غذای گرم، نیترو پر می‌شود ' + fa(Math.round(s.nitro)) + '٪');
+        break;
+      }
     }
     if (keys.gas && s.fuel > 0) s.speed += (usingNitro ? 21 : 10.5) * dt;
     else s.speed -= (keys.brake ? 18 : 4.5) * dt;
