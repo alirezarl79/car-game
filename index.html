@@ -4246,6 +4246,37 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     }
   })();
 
+  // ستاره‌های آسمان شب و ابرهای شناور
+  var starsGroup = new T.Group(); starsGroup.visible = false; scene.add(starsGroup);
+  (function () {
+    var rs = 3311;
+    function rr2() { rs = (rs * 1103515245 + 12345) & 0x7fffffff; return rs / 0x7fffffff; }
+    for (var i = 0; i < 120; i++) {
+      var m = new T.SpriteMaterial({ map: glowTex, color: 0xffffff, transparent: true, opacity: 0.45 + rr2() * 0.5, blending: T.AdditiveBlending, depthWrite: false, fog: false });
+      var sp = new T.Sprite(m);
+      var a = rr2() * Math.PI * 2, el2 = 0.18 + rr2() * 0.95, rad = 760;
+      sp.position.set(Math.cos(a) * Math.cos(el2) * rad, Math.sin(el2) * rad + 60, Math.sin(a) * Math.cos(el2) * rad);
+      var sc = 6 + rr2() * 10;
+      sp.scale.set(sc, sc, 1);
+      starsGroup.add(sp);
+    }
+  })();
+  var cloudsGroup = new T.Group(); cloudsGroup.visible = false; scene.add(cloudsGroup);
+  var cloudPuffs = [];
+  (function () {
+    var rc = 5511;
+    function cr2() { rc = (rc * 1103515245 + 12345) & 0x7fffffff; return rc / 0x7fffffff; }
+    for (var i = 0; i < 18; i++) {
+      var mc = new T.SpriteMaterial({ map: glowTex, color: 0xdfe6ee, transparent: true, opacity: 0.34, depthWrite: false, fog: false });
+      var sc2 = new T.Sprite(mc);
+      var a2 = (i / 18) * Math.PI * 2 + cr2() * 0.4, rad2 = 420 + cr2() * 180;
+      sc2.position.set(Math.cos(a2) * rad2, 150 + cr2() * 80, Math.sin(a2) * rad2);
+      var sz = 150 + cr2() * 120;
+      sc2.scale.set(sz, sz * 0.55, 1);
+      cloudsGroup.add(sc2);
+      cloudPuffs.push(sc2);
+    }
+  })();
   var nightMode = 0, rainMode = 0;
   function applySky(name) {
     name = skyOf(name);
@@ -4269,6 +4300,8 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     sunBall.scale.setScalar(showMoon ? 0.62 : 1);
     sunBall.material.color.setHex(showMoon ? 0xe6eeff : (name === 'sunny' ? 0xfffbe8 : 0xfff3c0));
     sunGlow.visible = showSun;
+    if (typeof starsGroup !== 'undefined') starsGroup.visible = showMoon;
+    if (typeof cloudsGroup !== 'undefined') cloudsGroup.visible = (name === 'cloudy' || name === 'rainy');
     rays.visible = showSun;
     // چراغ‌های خیابان فقط شب روشن می‌شوند
     if (typeof lampGlows !== 'undefined') {
@@ -6719,6 +6752,8 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     hitStatics();
     hitGuardrail();
     car.rotation.y = s.heading;
+    starsGroup.position.copy(camera.position);
+    cloudsGroup.position.copy(camera.position);
 
     // فاصله از مرکز جاده (اگر از گاردریل رد شد، محدودیت خروج)
     var offset = car.position.x - centerX(car.position.z);
