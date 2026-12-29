@@ -103,6 +103,45 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:
 .pedal.brake:active,.pedal.brake.down{transform:scale(.94);filter:brightness(1.25)}
 @media (max-height:540px){.steerPad{width:108px;height:108px}.steerKnob{width:52px;height:52px;margin:-26px 0 0 -26px}.pedal.gas{height:136px;width:90px}.pedal.brake{height:64px;width:82px}}
 @media (max-width:380px){.controls{padding:0 12px 18px}.steerPad{width:112px;height:112px}.steerKnob{width:54px;height:54px;margin:-27px 0 0 -27px}.pedal.gas{width:92px;height:150px}.pedal.brake{width:78px;height:68px}.pedalRow{gap:8px}.pedals{gap:8px}}
+
+/* ---------- polish: fixed, no scroll, no zoom ---------- */
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+.panel{overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;max-height:calc(100vh - 28px);padding:18px 16px;gap:8px;max-width:390px}
+.panel::-webkit-scrollbar{display:none}
+#menu .panel,#garage .panel,#settings .panel,#pause .panel,#result .panel,#about .panel{overflow:hidden}
+#menu .btn{padding:13px 16px;font-size:16px;border-radius:15px;letter-spacing:-.2px;justify-content:flex-start;padding-right:18px;
+  background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.035));position:relative}
+#menu .btn:after{content:'‹';margin-right:auto;opacity:.5;font-size:20px;line-height:1}
+#menu .btn.primary{justify-content:center;background:linear-gradient(180deg,#ffb457,#e2571a)}
+#menu .btn.primary:after{content:''}
+#menu .btn.primary:before{content:'▶';margin-left:8px;font-size:14px}
+#menu .panel h1{font-size:29px;text-shadow:0 4px 22px rgba(255,150,60,.35)}
+#menu .badge{box-shadow:0 0 18px rgba(255,160,60,.25)}
+#menu .panel{background:linear-gradient(165deg,rgba(34,44,78,.86),rgba(9,12,24,.92));border-color:rgba(255,205,140,.28);
+  box-shadow:0 22px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16)}
+#stages .panel{overflow-y:auto}
+.btn{border-radius:14px;backdrop-filter:blur(2px)}
+.overlay{padding:14px}
+
+/* ---------- garage ---------- */
+.garagePanel{gap:10px;background:linear-gradient(170deg,rgba(38,40,46,.94),rgba(12,13,18,.96));border-color:rgba(255,180,90,.28)}
+.garageHead{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+.garageHead h2{font-size:22px;margin:0}
+.garageSub{font-size:11px;opacity:.6}
+.garageIcon{font-size:22px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.garageBay{position:relative;width:100%;height:118px;border-radius:16px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 20%,#3a3f4a,#14161c 75%);border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.65)}
+.hazard{position:absolute;top:0;left:0;right:0;height:10px;
+  background:repeating-linear-gradient(135deg,#f2c230 0 12px,#1b1b1b 12px 24px);opacity:.85}
+.garageCar{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:62px;
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.7));transform:translateY(-4px)}
+.garageFloor{position:absolute;left:0;right:0;bottom:0;height:34px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.55));
+  border-top:1px solid rgba(255,255,255,.12)}
+.garageTools{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:12px;font-size:17px;opacity:.9}
+.garageLabel{font-size:13px;opacity:.8;margin-top:2px}
+#garage .swatches{grid-template-columns:repeat(5,1fr);gap:9px;background:rgba(255,255,255,.05);padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.08)}
 </style></head><body>
 <canvas id="canvas"></canvas>
 
@@ -115,6 +154,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:
   <div id="hudStats">
     <div class="stat"><span class="lbl">سرعت</span><span class="val"><b id="spd">0</b> کم/س</span></div>
     <div class="stat"><span class="lbl">نیترو</span><span class="val"><b id="nit">100</b>٪</span></div>
+    <div class="stat"><span class="lbl">⛽ بنزین</span><span class="val"><b id="fuel">100</b>٪</span></div>
     <div class="stat"><span class="lbl">دنده</span><span class="val"><b id="gear">۱</b></span></div>
     <div class="stat"><span class="lbl" id="distLbl">مانده</span><span class="val"><b id="dist">0</b> م</span></div>
   </div>
@@ -146,9 +186,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:
 </div>
 
 <div id="garage" class="overlay">
-  <div class="panel">
-    <h2>گاراژ</h2>
-    <p class="sub">رنگ پیکان را انتخاب کن.</p>
+  <div class="panel garagePanel">
+    <div class="garageHead"><span class="garageIcon">🔧</span><div><h2>گاراژ</h2><span class="garageSub">خیابان ۱۷ شهریور · پیکان جوانان</span></div><span class="garageIcon">🧰</span></div>
+    <div class="garageBay">
+      <div class="hazard"></div>
+      <div class="garageCar"><span>🚗</span></div>
+      <div class="garageFloor"></div>
+      <div class="garageTools"><span>🛠️</span><span>🪛</span><span>🧲</span><span>🛞</span><span>🛢️</span></div>
+    </div>
+    <div class="garageLabel">🎨 انتخاب رنگ بدنه</div>
     <div id="colors" class="swatches"></div>
     <button class="btn" id="btnGarageBack">بازگشت</button>
   </div>
@@ -3951,6 +3997,7 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
   var cv = $('canvas');
   var hud = $('hud'), ctrls = $('ctrls');
   var spdEl = $('spd'), nitEl = $('nit'), distEl = $('dist'), gearEl = $('gear');
+  var fuelEl = $('fuel');
   var hStage = $('hStage'), hTime = $('hTime'), hProg = $('hProg'), hudPen = $('hudPen');
 
   // بنر اخطار
@@ -4571,10 +4618,17 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     scene.add(m);
   });
 
-  // گاردریل‌ها (ادغام‌شده در دو مش برای سرعت)
+  // گاردریل‌ها: نوار پیوسته در امتداد جاده، با شکاف و محوطهٔ امن کنار امکانات
   (function () {
-    var barPos = [], barIdx = [], bv = 0;
-    var postPos = [], postIdx = [], pv = 0;
+    var facZ = [];
+    for (var fz = Z_START + 420; fz < Z_END; fz += 640) facZ.push(fz);
+    [300, 860, 1420, 1980].forEach(function (d) { facZ.push(Z_START + d); });
+    function inFac(z) {
+      for (var i = 0; i < facZ.length; i++) if (Math.abs(z - facZ[i]) < 34) return true;
+      return false;
+    }
+    var off = ROAD_HALF + SHOULDER + 0.4;
+    var posts = [], postIdx = [], pv = 0;
     var faces = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]];
     function addBoxGeo(pos, idx, vcount, cx, cy, cz, ca, sa, w, h, l, yOff) {
       var corners = [];
@@ -4590,32 +4644,66 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
       }
       return vcount;
     }
-    for (var gz = Z_START; gz < Z_END; gz += 6.2) {
-      var cx = centerX(gz), cy = centerY(gz), dx = centerDX(gz), ang = Math.atan(dx);
-      var ca = Math.cos(ang), sa = Math.sin(ang);
-      var off = ROAD_HALF + SHOULDER + 0.4;
-      [-1, 1].forEach(function (side) {
+    var STEP = 2.5;
+    [-1, 1].forEach(function (side) {
+      var pos = [], idx = [], vCount = 0, prev = null, acc = 0;
+      for (var gz = Z_START; gz <= Z_END; gz += STEP) {
+        var z = Math.min(gz, Z_END);
+        var cx = centerX(z), cy = centerY(z) + 0.55, dx = centerDX(z), ang = Math.atan(dx);
         var nx = Math.cos(ang) * side, nz = -Math.sin(ang) * side;
-        var bx = cx + nx * off, bz = gz + nz * off;
-        bv = addBoxGeo(barPos, barIdx, bv, bx, cy, bz, ca, sa, 0.07, 0.34, 3.25, 0.58);
-        bv = addBoxGeo(barPos, barIdx, bv, bx, cy, bz, ca, sa, 0.09, 0.2, 6.2, 0.9);
-        for (var pi = -1; pi <= 1; pi += 1) {
-          var lz2 = pi * 2.4;
-          pv = addBoxGeo(postPos, postIdx, pv, bx + lz2 * sa, cy, bz + lz2 * ca, ca, sa, 0.07, 0.95, 0.07, 0);
-        }
-      });
-    }
-    function mk(pos, idx, mat) {
-      var g = new T.BufferGeometry();
-      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-      g.setIndex(idx);
-      g.computeVertexNormals();
-      var m = new T.Mesh(g, mat);
-      m.frustumCulled = false;
-      scene.add(m);
-    }
-    mk(barPos, barIdx, new T.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.75, roughness: 0.35, side: T.DoubleSide }));
-    mk(postPos, postIdx, new T.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.6, roughness: 0.5, side: T.DoubleSide }));
+        var skip = inFac(z);
+        var cur = skip ? null : { x: cx + nx * off, y: cy, z: z + nz * off, ang: ang };
+        if (cur && prev) {
+          var a = prev, b = cur;
+          pos.push(a.x, a.y, a.z, a.x, a.y + 0.42, a.z, b.x, b.y + 0.42, b.z, b.x, b.y, b.z);
+          idx.push(vCount, vCount + 1, vCount + 2, vCount, vCount + 2, vCount + 3);
+          vCount += 4;
+          acc += STEP;
+          if (acc >= 5) {
+            acc = 0;
+            pv = addBoxGeo(posts, postIdx, pv, cur.x, cy - 0.55, cur.z, Math.cos(ang), Math.sin(ang), 0.08, 1.15, 0.08, 0);
+          }
+        } else { acc = 0; }
+        prev = cur;
+      }
+      var gg = new T.BufferGeometry();
+      gg.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      gg.setIndex(idx);
+      gg.computeVertexNormals();
+      var rm = new T.Mesh(gg, new T.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.75, roughness: 0.35, side: T.DoubleSide }));
+      rm.frustumCulled = false;
+      scene.add(rm);
+    });
+    var pg = new T.BufferGeometry();
+    pg.setAttribute('position', new T.Float32BufferAttribute(posts, 3));
+    pg.setIndex(postIdx);
+    pg.computeVertexNormals();
+    var pm = new T.Mesh(pg, new T.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.6, roughness: 0.5, side: T.DoubleSide }));
+    pm.frustumCulled = false;
+    scene.add(pm);
+
+    // محوطهٔ امن آسفالتی کنار امکانات (جای شکاف گاردریل)
+    var bayMat = new T.MeshStandardMaterial({ color: 0x3b3d42, roughness: 0.95, metalness: 0 });
+    var lineMat = new T.MeshStandardMaterial({ color: 0xe8e2c8, roughness: 0.8, metalness: 0 });
+    var bayZ = [[Z_START + 300, 1], [Z_START + 860, -1], [Z_START + 1420, 1], [Z_START + 1980, -1]];
+    var bi2 = 0;
+    for (var gz2 = Z_START + 420; gz2 < Z_END; gz2 += 640, bi2++) bayZ.push([gz2, bi2 % 2 === 0 ? 1 : -1]);
+    bayZ.forEach(function (b) {
+      var z = b[0], side = b[1];
+      if (z >= Z_END - 20) return;
+      var cx = centerX(z), cy = centerY(z), dx = centerDX(z), ang = Math.atan(dx);
+      var nx = Math.cos(ang) * side, nz = -Math.sin(ang) * side;
+      var grp = new T.Group();
+      var plate = new T.Mesh(new T.BoxGeometry(15, 0.12, 62), bayMat);
+      grp.add(plate);
+      var stripe = new T.Mesh(new T.BoxGeometry(0.18, 0.04, 58), lineMat);
+      stripe.position.set(-6.4, 0.09, 0);
+      grp.add(stripe);
+      grp.position.set(cx + nx * (off + 6.2), cy - 0.04, z + nz * (off + 6.2));
+      grp.rotation.y = ang;
+      grp.traverse(function (o) { if (o.isMesh) { o.receiveShadow = true; } });
+      scene.add(grp);
+    });
   })();
 
   // تیرهای چراغ
@@ -4728,9 +4816,11 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
 
   // جای پمپ بنزین‌ها از قبل معلوم می‌شود تا درخت‌ها رویشان نیفتند
   var gasSpots = [];
-  for (var gz0 = Z_START + 420; gz0 < Z_END; gz0 += 640) {
+  var gIdx = 0;
+  for (var gz0 = Z_START + 420; gz0 < Z_END; gz0 += 640, gIdx++) {
     var gcx = centerX(gz0), gdx = centerDX(gz0), gang = Math.atan(gdx);
-    gasSpots.push({ x: gcx + Math.cos(gang) * 21, z: gz0 - Math.sin(gang) * 21, ang: gang });
+    var gside = gIdx % 2 === 0 ? 1 : -1;
+    gasSpots.push({ x: gcx + Math.cos(gang) * 21 * gside, z: gz0 - Math.sin(gang) * 21 * gside, ang: gang, side: gside, cz: gz0 });
   }
   function nearGas(x, z) {
     for (var gi2 = 0; gi2 < gasSpots.length; gi2++) {
@@ -4860,7 +4950,7 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
       var py = terrainH(px, pz) - 0.15;
       var mesh = new T.Mesh(g, mat);
       mesh.position.set(px, py, pz);
-      mesh.rotation.y = spot.ang + Math.PI * 0.5;
+      mesh.rotation.y = spot.ang + (spot.side > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
       mesh.castShadow = true; mesh.receiveShadow = true;
       scene.add(mesh);
       gasStations.push({ x: px, z: pz });
@@ -5809,7 +5899,7 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
 
   var keys = { gas: 0, brake: 0, left: 0, right: 0, nitro: 0 };
   var state = {
-    screen: 'menu', stage: -1, speed: 0, heading: 0, nitro: 100, steer: 0,
+    screen: 'menu', stage: -1, speed: 0, heading: 0, nitro: 100, fuel: 100, steer: 0,
     offTime: 0, off: false, sens: 1, startZ: 0, timeLeft: 0, elapsed: 0,
     penalty: 0, crashT: 0, shakeT: 0, camMenu: 0, finished: false, blurAmt: 0, bloomAmt: 0.2
   };
@@ -6240,7 +6330,7 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     car.position.set(centerX(0) + LANE_R, centerY(0), 0);
     state.heading = roadYaw(0);
     car.rotation.set(0, state.heading, 0);
-    state.speed = 0; state.nitro = 100; state.offTime = 0; state.off = false; state.steer = 0;
+    state.speed = 0; state.nitro = 100; state.fuel = 100; state.offTime = 0; state.off = false; state.steer = 0;
     state.crashT = 0; state.shakeT = 0;
     state.startZ = 0;
     endPad();
@@ -6378,6 +6468,7 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     }
     spdEl.textContent = fa(Math.round(s.speed * 3.6));
     nitEl.textContent = fa(Math.round(s.nitro));
+    if (fuelEl) { fuelEl.textContent = fa(Math.round(s.fuel)); fuelEl.style.color = s.fuel < 20 ? '#ff8a8a' : '#ffd08a'; }
     if (gearEl) gearEl.textContent = fa((snd.gear || 0) + 1);
   }
   function flashPen(text) {
@@ -6577,7 +6668,21 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     var steer = Math.abs(s.steer) < 0.03 ? 0 : s.steer;
     var usingNitro = keys.nitro && s.nitro > 3;
 
-    if (keys.gas) s.speed += (usingNitro ? 21 : 10.5) * dt;
+    // سوخت: با رانندگی کم می‌شود و کنار پمپ بنزین پر می‌شود
+    var drv = Math.abs(s.speed) * 3.6;
+    s.fuel = Math.max(0, s.fuel - (0.03 + drv * 0.0042) * dt);
+    var nearPump = false;
+    for (var fsi = 0; fsi < gasStations.length; fsi++) {
+      var fst = gasStations[fsi], fdx = car.position.x - fst.x, fdz = car.position.z - fst.z;
+      if (fdx * fdx + fdz * fdz < 44 * 44) { nearPump = true; break; }
+    }
+    if (nearPump && s.speed < 4 && s.fuel < 100) {
+      s.fuel = Math.min(100, s.fuel + 26 * dt);
+      flashPen('⛽ در حال بنزین زدن… ' + fa(Math.round(s.fuel)) + '٪');
+    } else if (s.fuel <= 0) {
+      flashPen('⛽ بنزین تمام شد! به پمپ بنزین برو');
+    }
+    if (keys.gas && s.fuel > 0) s.speed += (usingNitro ? 21 : 10.5) * dt;
     else s.speed -= (keys.brake ? 18 : 4.5) * dt;
     if (keys.brake && s.speed > 0) s.speed -= 14 * dt;
     var maxSpeed = usingNitro ? 56 : 35;
