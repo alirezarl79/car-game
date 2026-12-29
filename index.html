@@ -4454,6 +4454,16 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     var gside = gIdx % 2 === 0 ? 1 : -1;
     gasSpots.push({ x: gcx + Math.cos(gang) * 21 * gside, z: gz0 - Math.sin(gang) * 21 * gside, ang: gang, side: gside, cz: gz0 });
   }
+  // ---------- محلهٔ غرب شهر ----------
+  var CITY = { z0: Z_START + 1180, z1: Z_START + 1640, side: -1, p0: 11, p1: 185 };
+  function cityFlat(x, z) {
+    if (z < CITY.z0 - 34 || z > CITY.z1 + 34) return 0;
+    var p = (x - centerX(z)) * CITY.side;
+    if (p < CITY.p0 - 20 || p > CITY.p1 + 20) return 0;
+    var fz = smoothstep(CITY.z0 - 34, CITY.z0, z) * (1 - smoothstep(CITY.z1, CITY.z1 + 34, z));
+    var fp = smoothstep(CITY.p0 - 20, CITY.p0, p) * (1 - smoothstep(CITY.p1, CITY.p1 + 20, p));
+    return fz * fp;
+  }
   // مراکز امکانات کنار جاده (پمپ بنزین و چایخانه): z و سمت
   function facilityList() {
     var out = [], k;
@@ -4499,6 +4509,8 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     var base = ry - 0.55 + t * (2.0 + fbm(x * 0.09, z * 0.09) * 3.0) + t * t * peaks;
     var ff = facFlat(x, z);
     if (ff > 0) base = base * (1 - ff) + (facPadY - 0.02) * ff;
+    var cf = cityFlat(x, z);
+    if (cf > 0) base = base * (1 - cf) + (centerY(z) - 0.02) * cf;
     return base;
   }
 
@@ -4927,6 +4939,7 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
           var d = it[0];
           var x = cx + nx * d + (frnd() - 0.5) * 4, z = tz + nz * d + frnd() * 10;
           if (nearGas(x, z)) return;
+          if (cityFlat(x, z) > 0.03) return;
           var y = terrainH(x, z);
           var tp = (has2 && frnd() < 0.45) ? 1 : 0;
           chunks[ck].push([x, y - 0.12, z, it[1], frnd() * 6.28, tp]);
@@ -5294,6 +5307,153 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
       }
       scene.add(grp);
       teahouses.push({ x: tx, z: tzz });
+    }
+  })();
+
+  // ---------- ساخت محلهٔ غرب شهر: خیابان، پیاده‌رو، ساختمان‌ها، چراغ ----------
+  (function buildWestCity() {
+    var __n0 = scene.children.length;
+    var ang0 = Math.atan(centerDX((CITY.z0 + CITY.z1) / 2));
+    function toWorld(cz, p, along) {
+      var ang = Math.atan(centerDX(cz));
+      var nx = Math.cos(ang), nz = -Math.sin(ang);
+      var tx = Math.sin(ang), tz = Math.cos(ang);
+      return [centerX(cz) + nx * p * CITY.side + tx * (along || 0), cz + nz * p * CITY.side + tz * (along || 0), ang];
+    }
+    // پنجره‌های ساختمان‌ها
+    function windowTex(cols, rows, lit) {
+      var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      var x = c.getContext('2d');
+      x.fillStyle = '#8d8272'; x.fillRect(0, 0, 256, 256);
+      var cw = 256 / cols, ch = 256 / rows;
+      for (var r = 0; r < rows; r++) {
+        for (var q = 0; q < cols; q++) {
+          var on = Math.random() < lit;
+          x.fillStyle = on ? '#ffe6a8' : '#2a3038';
+          x.fillRect(q * cw + cw * 0.2, r * ch + ch * 0.22, cw * 0.6, ch * 0.5);
+        }
+      }
+      var t = new T.CanvasTexture(c);
+      t.wrapS = t.wrapT = T.RepeatWrapping;
+      return t;
+    }
+    var winTex = windowTex(6, 8, 0.34);
+    var winTex2 = windowTex(5, 7, 0.22);
+    var buildMatA = new T.MeshStandardMaterial({ color: 0xd8cdb8, map: winTex, roughness: 0.85, metalness: 0.05 });
+    var buildMatB = new T.MeshStandardMaterial({ color: 0xb9aa93, map: winTex2, roughness: 0.9, metalness: 0.04 });
+    var roofMat = new T.MeshStandardMaterial({ color: 0x6b665e, roughness: 0.95, metalness: 0.05 });
+    // آسفالت خیابان فرعی
+    var streetMat = new T.MeshStandardMaterial({ map: asphaltMap, roughness: 0.95, metalness: 0.03 });
+    // پیاده‌رو
+    var walkMat = new T.MeshStandardMaterial({ color: 0xa8a096, roughness: 0.95, metalness: 0 });
+    var curbMat = new T.MeshStandardMaterial({ color: 0xc9c3b6, roughness: 0.9, metalness: 0 });
+    var boxG = new T.BoxGeometry(1, 1, 1);
+
+    // زمین سراسری محله: آسفالت روشن، هم‌سطح جاده
+    var pvMat = new T.MeshStandardMaterial({ color: 0x928d83, roughness: 0.96, metalness: 0.02 });
+    (function cityGround() {
+      var pos = [], uv = [], idx = [], n = 0;
+      for (var gz2 = CITY.z0; gz2 < CITY.z1; gz2 += 16) {
+        var z2 = Math.min(CITY.z1, gz2 + 16);
+        var a1 = toWorld(gz2, CITY.p0), b1 = toWorld(gz2, CITY.p1);
+        var a2 = toWorld(z2, CITY.p0), b2 = toWorld(z2, CITY.p1);
+        var y1 = centerY(gz2) - 0.03, y2 = centerY(z2) - 0.03;
+        pos.push(a1[0], y1, a1[1], b1[0], y1, b1[1], b2[0], y2, b2[1], a2[0], y2, a2[1]);
+        uv.push(0, gz2 / 6, 28, gz2 / 6, 28, z2 / 6, 0, z2 / 6);
+        var base = n * 4;
+        idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+        n++;
+      }
+      var gg2 = new T.BufferGeometry();
+      gg2.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      gg2.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+      gg2.setIndex(idx);
+      gg2.computeVertexNormals();
+      var gm = new T.Mesh(gg2, pvMat);
+      gm.receiveShadow = true;
+      scene.add(gm);
+    })();
+    // پیاده‌رو سراسری کنار جاده
+    var wn = 0;
+    for (var wz = CITY.z0 + 10; wz < CITY.z1 - 10; wz += 20) {
+      var w1 = toWorld(wz, 15.5);
+      var wm = new T.Mesh(boxG, walkMat);
+      wm.scale.set(7.4, 0.3, 20.4);
+      wm.position.set(w1[0], centerY(wz) + 0.12, w1[1]);
+      wm.rotation.y = -w1[1] + Math.PI / 2 + Math.PI;
+      wm.receiveShadow = true;
+      scene.add(wm);
+      wn++;
+    }
+    // جدول
+    var cr = new T.Mesh(boxG, curbMat);
+    var c1 = toWorld((CITY.z0 + CITY.z1) / 2, 19.6);
+    cr.scale.set(0.5, 0.34, CITY.z1 - CITY.z0 - 20);
+    cr.position.set(c1[0], centerY((CITY.z0 + CITY.z1) / 2) + 0.16, c1[1]);
+    cr.rotation.y = -c1[1];
+    cr.receiveShadow = true;
+    scene.add(cr);
+    // دو خیابان فرعی از جاده به داخل محله
+    [CITY.z0 + 120, CITY.z1 - 120].forEach(function (szt) {
+      var sm = new T.Mesh(boxG, streetMat);
+      var sw = toWorld(szt, 90);
+      sm.scale.set(150, 0.22, 13);
+      sm.position.set(sw[0], centerY(szt) + 0.04, sw[1]);
+      sm.rotation.y = -sw[1] + Math.PI / 2;
+      sm.receiveShadow = true;
+      scene.add(sm);
+      // خط وسط خیابان فرعی
+      var lm = new T.Mesh(boxG, new T.MeshStandardMaterial({ color: 0xe8e2c8, roughness: 0.8 }));
+      lm.scale.set(140, 0.03, 0.35);
+      lm.position.set(sw[0], centerY(szt) + 0.16, sw[1]);
+      lm.rotation.y = -sw[1] + Math.PI / 2;
+      scene.add(lm);
+    });
+    // ساختمان‌ها در سه ردیف
+    var rows = [46, 86, 132];
+    for (var ri = 0; ri < rows.length; ri++) {
+      var p = rows[ri];
+      for (var bz = CITY.z0 + 34; bz < CITY.z1 - 30; bz += 47) {
+        var jitter = (Math.random() - 0.5) * 8;
+        var bp = p + jitter;
+        if (ri === 0 && (Math.abs(bz - (CITY.z0 + 120)) < 16 || Math.abs(bz - (CITY.z1 - 120)) < 16)) continue;
+        var pw = toWorld(bz, bp);
+        var h = (ri === 0 ? 9 : 14) + Math.random() * (ri === 2 ? 30 : 20);
+        var bw = 22 + Math.random() * 9, bd = 17 + Math.random() * 7;
+        var bmat = (ri === 1) ? buildMatB : buildMatA;
+        var b = new T.Mesh(boxG, bmat);
+        b.scale.set(bd, h, bw);
+        b.position.set(pw[0], centerY(bz) + h / 2, pw[1]);
+        b.rotation.y = -pw[1] + Math.PI / 2;
+        b.castShadow = true; b.receiveShadow = true;
+        scene.add(b);
+        var rf = new T.Mesh(boxG, roofMat);
+        rf.scale.set(bd * 1.04, 0.6, bw * 1.04);
+        rf.position.set(pw[0], centerY(bz) + h + 0.3, pw[1]);
+        rf.rotation.y = -pw[1] + Math.PI / 2;
+        scene.add(rf);
+        // تابلوی مغازه در طبقهٔ همکف ردیف جلو
+        if (ri === 0 && Math.random() < 0.7) {
+          var smat = new T.MeshStandardMaterial({ color: [0xc0392b, 0x2d6cdf, 0x2e8b57, 0xe6a23c][Math.floor(Math.random() * 4)], roughness: 0.6, metalness: 0.2, emissive: 0x332211, emissiveIntensity: 0.35 });
+          var sg = new T.Mesh(boxG, smat);
+          sg.scale.set(0.4, 1.6, Math.min(10, bw * 0.5));
+          var sp2 = toWorld(bz, bp - bd / 2 - 0.2);
+          sg.position.set(sp2[0], centerY(bz) + 3.4, sp2[1]);
+          sg.rotation.y = -sp2[1] + Math.PI / 2;
+          scene.add(sg);
+        }
+      }
+    }
+    window.__cityDbg = [__n0, scene.children.length, CITY.z0];
+    // چراغ‌های خیابان محله
+    for (var lz2 = CITY.z0 + 40; lz2 < CITY.z1 - 20; lz2 += 70) {
+      var lp2 = lampPost();
+      var lpos = toWorld(lz2, 25);
+      lp2.position.set(lpos[0], centerY(lz2), lpos[1]);
+      lp2.rotation.y = -lpos[1] + Math.PI / 2;
+      scene.add(lp2);
+      lampList.push({ g: lp2, z: lz2 });
+      poleColliders.push({ x: lpos[0], z: lpos[1] });
     }
   })();
 
@@ -5952,7 +6112,14 @@ var PROP_GAS = {"meta": {"nv": 19166, "ni": 59706, "tex": "data:image/jpeg;base6
     { n: 'طوفان غروب', d: 2500, t: 80, tr: 0.90, sky: 'sunset' },
     { n: 'آخرین گردنه', d: 2650, t: 82, tr: 0.95, sky: 'moonlit' },
     { n: 'قهرمان کوهستان', d: 2800, t: 84, tr: 1.0, sky: 'cloudy' },
-    { n: 'افسانه', d: 3000, t: 88, tr: 1.0, sky: 'sunset' }
+    { n: 'شهر غرب', d: 2900, t: 86, tr: 0.90, sky: 'sunset' },
+    { n: 'خیابان‌های شهر', d: 2980, t: 88, tr: 0.95, sky: 'moonlit' },
+    { n: 'ترافیک شهری', d: 3060, t: 90, tr: 1.0, sky: 'sunny' },
+    { n: 'باران شهری', d: 3140, t: 92, tr: 1.0, sky: 'rainy' },
+    { n: 'مه صبحگاهی', d: 3220, t: 94, tr: 0.85, sky: 'cloudy' },
+    { n: 'جادهٔ خاکی', d: 3300, t: 96, tr: 0.90, sky: 'sunset' },
+    { n: 'گردنهٔ آخر', d: 3380, t: 98, tr: 1.0, sky: 'moonlit' },
+    { n: 'استاد جاده', d: 3450, t: 100, tr: 1.0, sky: 'rainy' }
   ];
   var PAINTS = [
     { n: 'آبی اصلی', c: null },
