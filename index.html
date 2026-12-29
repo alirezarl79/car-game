@@ -6074,7 +6074,7 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
   function update(dt) {
     var s = state;
     var targetSteer = padActive ? padSteer : ((keys.left ? -1 : 0) + (keys.right ? 1 : 0));
-    s.steer += (targetSteer - s.steer) * Math.min(1, 12 * dt);
+    s.steer += (targetSteer - s.steer) * Math.min(1, (targetSteer === 0 ? 16 : 13) * dt);
     var steer = Math.abs(s.steer) < 0.03 ? 0 : s.steer;
     var usingNitro = keys.nitro && s.nitro > 3;
 
@@ -6088,7 +6088,7 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
     if (usingNitro) s.nitro = Math.max(0, s.nitro - 24 * dt);
     else s.nitro = Math.min(100, s.nitro + 9 * dt);
 
-    var turnRate = 2.05 * s.sens * (0.32 + Math.min(1, s.speed / 23)) * (1 - 0.35 * Math.min(1, Math.max(0, s.speed - 30) / 26));
+    var turnRate = 2.35 * s.sens * (0.34 + 0.86 * Math.min(1, s.speed / 12)) * (1 - 0.55 * Math.min(1, Math.max(0, s.speed - 25) / 30));
     s.heading -= steer * turnRate * dt;
 
     var dirX = Math.sin(s.heading), dirZ = Math.cos(s.heading);
@@ -6336,8 +6336,8 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
       '  if (amt > 0.0006) {',
       '    float total = 0.0;',
       '    float jit = fract(sin(dot(uv * uRes, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;',
-      '    for (int i = 0; i < 16; i++) {',
-      '      float fi = (float(i) + 0.5) / 16.0 - 0.5 + jit * 0.05;',
+      '    for (int i = 0; i < 6; i++) {',
+      '      float fi = (float(i) + 0.5) / 6.0 - 0.5 + jit * 0.05;',
       '      vec2 su = uv - dir * fi * amt;',
       '      float w = 1.0 - abs(fi) * 1.1;',
       '      col += texture2D(tScene, su).rgb * w; total += w;',
@@ -6347,12 +6347,12 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
       '  vec3 bl = vec3(0.0);',
       '  if (uBloom > 0.001) {',
       '    float px = 1.0 / max(uRes.y, 1.0);',
-      '    for (int i = 0; i < 12; i++) {',
-      '      float a = float(i) * 0.5236;',
+      '    for (int i = 0; i < 6; i++) {',
+      '      float a = float(i) * 1.0472;',
       '      vec2 o = vec2(cos(a), sin(a)) * px;',
-      '      bl += brightAt(uv + o * 12.0) + brightAt(uv + o * 26.0) * 0.7;',
+      '      bl += brightAt(uv + o * 18.0);',
       '    }',
-      '    bl /= 14.0;',
+      '    bl /= 5.0;',
       '    col += bl * uBloom;',
       '  }',
       '  col = max(col, vec3(0.0));',
@@ -6365,9 +6365,10 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
   postQuad.frustumCulled = false;
   postScene.add(postQuad);
 
+  var perfScale = 1, perfAcc = 0, perfN = 0;
   function ensurePostSize() {
     var dpr = Math.min(window.devicePixelRatio || 1, save.quality ? 2 : 1.25);
-    var scale = save.quality ? 1 : 0.8;
+    var scale = (save.quality ? 1 : 0.8) * perfScale;
     var w = Math.max(2, Math.floor(window.innerWidth * dpr * scale));
     var h = Math.max(2, Math.floor(window.innerHeight * dpr * scale));
     if (postRT && w === postW && h === postH) return;
@@ -6407,8 +6408,16 @@ var TREE2_TWIG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7
   function loop() {
     requestAnimationFrame(loop);
     var now = performance.now();
-    var dt = Math.min(0.05, (now - lastT) / 1000);
+    var rawDt = (now - lastT) / 1000;
+    var dt = Math.min(0.05, rawDt);
     lastT = now;
+    // تنظیم خودکار کیفیت: اگر بازی کند شد، رزولوشن پایین می‌آید و بعد برمی‌گردد
+    perfAcc += rawDt; perfN++;
+    if (perfN >= 20) {
+      var avgF = perfAcc / perfN; perfAcc = 0; perfN = 0;
+      if (avgF > 0.030 && perfScale > 0.5) perfScale = Math.max(0.5, perfScale - 0.08);
+      else if (avgF < 0.018 && perfScale < 1) perfScale = Math.min(1, perfScale + 0.04);
+    }
     if (state.screen === 'play') update(dt);
     else if (state.screen === 'menu') updateMenuCamera(dt);
     rays.rotation.y += 0.0004;
