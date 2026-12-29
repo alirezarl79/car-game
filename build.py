@@ -47,7 +47,7 @@ DATA_ID = os.environ.get("DATA_ID", "1tSYcLMb1xaNtYYthubR7okbs2Hs7ctIU")
 data = unpack("game_data.js", DATA_ID)
 
 # ---------- کد بازی ----------
-GAME_ID = os.environ.get("GAME_ID", "1sGzpQpuO-ZVGR9dFhuEIeagYf5HwcTKY")
+GAME_ID = os.environ.get("GAME_ID", "1WDHWxTe6JaSW0ga--Ey5RQytgRHZNTiR")
 ENGINE_ID = os.environ.get("ENGINE_ID", "1halpS4HhKW_ZK4LiHaL3t3xLOi7uAQg9")
 if os.path.exists("game_v3.js") or os.path.exists("game_v3.js.b64"):
     game = unpack("game_v3.js", GAME_ID)
