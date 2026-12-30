@@ -16,7 +16,7 @@ def maybe_gunzip(text):
     return text
 
 
-SHELL_ID = os.environ.get("SHELL_ID", "1MnguJb8ZfK1wfZPXgpD_Y-RFjJ18dZLG")
+SHELL_ID = os.environ.get("SHELL_ID", "1a0MLlLZSIAu98iGkeS7DiZGHdQnbS5fY")
 shell = maybe_gunzip(drive_text(SHELL_ID))
 
 ENGINE_ID = os.environ.get("ENGINE_ID", "1halpS4HhKW_ZK4LiHaL3t3xLOi7uAQg9")
@@ -28,7 +28,7 @@ else:
 DATA_ID = os.environ.get("DATA_ID", "1tSYcLMb1xaNtYYthubR7okbs2Hs7ctIU")
 data = maybe_gunzip(drive_text(DATA_ID))
 
-EXTRA_ID = os.environ.get("EXTRA_ID", "1sQnz1Fg7SyiOr4opau2m70lmfTQr46Qh")
+EXTRA_ID = os.environ.get("EXTRA_ID", "1iHPXBY0lpaY5IFxGirlnQl4rbsb7dEFI")
 extra = ""
 if EXTRA_ID:
     try:
@@ -39,7 +39,7 @@ if EXTRA_ID:
 try:
     GAME_ID = open("game_id.txt").read().strip()
 except Exception:
-    GAME_ID = "1T9gLQzGWqD3znJLpSuSWZUAKRWrS59ag"
+    GAME_ID = "1IFx9uPfWrYfx9UPwsES6PVLV9_u9Oz9h"
 game = maybe_gunzip(drive_text(GAME_ID))
 
 out = (shell + "<script>\n" + engine + "\n</script>\n<script>\n" + data +
@@ -49,4 +49,4 @@ out = (shell + "<script>\n" + engine + "\n</script>\n<script>\n" + data +
 with open("index.html", "w", encoding="utf-8") as f:
     f.write(out)
 
-print("index.html", len(out), "bytes; shell", len(shell), "game", len(game), "data", len(data), "extra", len(extra))
+print("index.html", len(out), "bytes; shell", len(shell), "engine", len(engine), "data", len(data), "extra", len(extra))
